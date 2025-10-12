@@ -1,16 +1,16 @@
 [project]
-name = "Data 241 Template"
+name = "Data_241_Template"
 version = "0.1.0"
 description = "Template for Data 241 Submissions"
 readme = "README.md"
 requires-python = "==3.12.*"
 
+dependencies = [
+  "pandas",
+] 
+
 [tool.ruff]
 line-length = 79
-
-[dependencies] = [
-  "pandas"
-]
 
 [tool.ruff.lint]
 extend-select = [
