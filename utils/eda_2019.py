@@ -7,10 +7,10 @@ print('Total number of rows:', stock_df.shape[0])
 
 print(stock_df.groupby('market').size())
 
-brka_open = stock_df.loc[stock_df['symbol'] == 'BRK.A'][['Open', 'Date']].sort_values(by='Open')
+brka_open = stock_df.loc[stock_df['Symbol'] == 'BRK.A'][['Open', 'Date']].sort_values(by='Open')
 lowest_date = brka_open['Date'].iloc[0]
 print('The date on which the stock BRK.A recorded its lowest open price:', lowest_date)
 
-IBM_close = stock_df.loc[stock_df['symbol'] == 'IBM'][['Close', 'Date']].sort_values(by='Close', ascending=False)
+IBM_close = stock_df.loc[stock_df['Symbol'] == 'IBM'][['Close', 'Date']].sort_values(by='Close', ascending=False)
 highest_date = IBM_close['Date'].iloc[0]
 print('The date on which the stock IBM recorded its highest close price:', highest_date)
