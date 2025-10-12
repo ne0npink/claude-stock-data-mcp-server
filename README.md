@@ -1,7 +1,33 @@
-Grup 4	Minjae Joh 	mjayjoh
+# DATA 24100 - Group 4 Project
 
-Grup 4	Nicholas 	ne0npink
+## Project Goal
+Our group will be working on a large software engineering project as a part of the DATA 24100 course. This is an ongoing projct leading up to build up to our final API and backend.
 
-Grup 4	Saahil Chaddha 	schaddha05
+## Repository Structure
+All data files can be foundin the `/data` directory. The `/utils` directory contains utility scripts and modules that support the main application. These utilities include data processing functions, helper functions, and other reusable code components that facilitate the development and maintenance of the project.
 
-Grup 4	Ari Goldberg 	Arigoldberg8
+The raw files used in the repository can be all found [here](https://github.com/NickRoss/2025-Data-24100/tree/main/project_data).
+
+`NASDAQ_2019.zip` and `NYSE_2019.zip` are the two datasets required for full functionality.
+
+## Branching Strategy
+We will be using the Gitflow branching strategy. The `main` branch will always contain production-ready code. Other branches will be used for development and feature additions. All code will be merged into the `main` branch via pull requests, which will be reviewed by at least one other group member.
+
+## Docker Instructions (How to run the code)
+This repository contains a basic dockerfile that will run a jupyter notebook instance. To build the docker image, please type in: `docker build . -t data241`
+
+Note that the image name in the above command is `data241`.
+
+To run the image type in the following:
+
+`docker run -t data241`
+
+as you can see we are running the data241 image.
+
+##  Group Members
+| Name | GitHub Handle |
+| :--- | :--- |
+| Minjae Joh | @mjayjoh |
+| Nicholas | @ne0npink |
+| Saahil Chaddha | @schaddha05 |
+| Ari Goldberg | @Arigoldberg8 |
