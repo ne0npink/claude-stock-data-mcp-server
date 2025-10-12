@@ -1,0 +1,2 @@
+# About /utils Directory
+This directory contains utility scripts and modules that support the main application. These utilities include data processing functions, helper functions, and other reusable code components that facilitate the development and maintenance of the project.
