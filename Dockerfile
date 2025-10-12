@@ -9,6 +9,7 @@ WORKDIR /app
 
 # Copy dependency files
 COPY pyproject.toml .
+COPY . .
 
 # Resolve and install Python packages from pyproject/uv.lock
 RUN uv venv
