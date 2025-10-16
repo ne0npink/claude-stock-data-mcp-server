@@ -1,39 +1,46 @@
 from pathlib import Path
-import zipfile
+from zipfile import ZipFile
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parents[1]
-RAW = ROOT / "data" / "raw_data"
+RAW_DATA_PATH = Path("data/raw_data")
 
 def load_zip(zip_path: Path, market: str) -> pd.DataFrame:
     '''
-    Loads the zipped files into one merged dataframe with NASDAQ and NYSE stock data.
+    Loads the zipped files into one merged dataframe with added market column
     '''
     frames = []
-    with zipfile.ZipFile(zip_path) as zf:
-        for name in zf.namelist():
-            if name.lower().endswith(".csv"):
-                with zf.open(name) as f:
-                    df = pd.read_csv(f)
-                    df["market"] = market
-                    frames.append(df)
-    return pd.concat(frames, ignore_index=True)
+    with ZipFile(RAW_DATA_PATH / zip_path) as zf:
+        frames = (pd.read_csv(zf.open(name)) for name in zf.namelist())
+        df = pd.concat(frames, ignore_index=True)
+    df['market'] = market
+    return df
 
-stock_df = pd.concat([
-    load_zip(RAW / "NASDAQ_2019.zip", "NASDAQ"),
-    load_zip(RAW / "NYSE_2019.zip", "NYSE"),
-], ignore_index=True)
+def sum_stat(df: pd.DataFrame) -> None:
+    '''
+    Prints summary statistics of the stock dataframe
+    '''
+    def lowest_open_date(symbol: str) -> pd.Timestamp:
+        '''
+        Returns the date when the stock had the lowest open price
+        '''
+        return df[df['Symbol'] == symbol].sort_values('Open').iloc[0]['Date']
+    def highest_close_date(symbol: str) -> pd.Timestamp:
+        '''
+        Returns the date when the stock had the highest close price
+        '''
+        return df[df['Symbol'] == symbol].sort_values('Close', ascending=False).iloc[0]['Date']
+    # Print summary statistics
+    print(f"Total number of rows: {len(df):,}")
+    print("Rows per market:")
+    print(df['market'].value_counts().to_string(header=False))
+    print(f'BRK.A recorded the lowest open price in: {lowest_open_date('BRK.A')}')
+    print(f'IBM recorded the highest close price in: {highest_close_date('IBM')}')
 
-print(stock_df.info())
-
-print('Total number of rows:', stock_df.shape[0])
-
-print(stock_df.groupby('market').size())
-
-brka_open = stock_df.loc[stock_df['Symbol'] == 'BRK.A'][['Open', 'Date']].sort_values(by='Open') # Finds all sorted opening prices 
-lowest_date = brka_open['Date'].iloc[0] # finds date of the lowest opening price
-print('The date on which the stock BRK.A recorded its lowest open price:', lowest_date)
-
-IBM_close = stock_df.loc[stock_df['Symbol'] == 'IBM'][['Close', 'Date']].sort_values(by='Close', ascending=False) # Finds all sorted closing prices
-highest_date = IBM_close['Date'].iloc[0] # Finds date of highest closing price 
-print('The date on which the stock IBM recorded its highest close price:', highest_date)
+if __name__ == "__main__":
+    # Concatenate NASDAQ and NYSE data
+    stock_df = pd.concat([
+        load_zip("NASDAQ_2019.zip", "NASDAQ"),
+        load_zip("NYSE_2019.zip", "NYSE"),
+    ], ignore_index=True)
+    # Display summary statistics
+    sum_stat(stock_df)
