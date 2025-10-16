@@ -11,6 +11,3 @@ COPY pyproject.toml .
 RUN uv venv
 RUN uv sync
 CMD ["uv", "run", "python", "utils/eda_2019.py"]
-
-# Copy the rest of the application code
-COPY . .
