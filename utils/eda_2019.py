@@ -5,7 +5,7 @@ from zipfile import ZipFile
 
 import pandas as pd
 
-RAW_DATA_PATH = Path("data/raw_data")
+RAW_DATA_PATH = Path("src/data/raw_data")
 
 
 def load_zip(zip_path: Path, market: str) -> pd.DataFrame:
@@ -16,7 +16,6 @@ def load_zip(zip_path: Path, market: str) -> pd.DataFrame:
         df = pd.concat(frames, ignore_index=True)
     df["market"] = market
     return df
-
 
 def sum_stat(df: pd.DataFrame) -> None:
     """Prints summary statistics of the stock dataframe"""
