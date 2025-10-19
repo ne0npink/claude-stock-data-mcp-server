@@ -12,6 +12,7 @@ if path_in_src.exists():
 elif path_in_root.exists():
     RAW_DATA_PATH = path_in_root
 
+
 def load_zip(zip_path: Path, market: str) -> pd.DataFrame:
     """Loads the zipped files into one dataframe with added market column"""
     frames = []
@@ -20,6 +21,7 @@ def load_zip(zip_path: Path, market: str) -> pd.DataFrame:
         df = pd.concat(frames, ignore_index=True)
     df["market"] = market
     return df
+
 
 def sum_stat(df: pd.DataFrame) -> None:
     """Prints summary statistics of the stock dataframe"""
