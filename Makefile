@@ -9,7 +9,6 @@ build:
 interactive: build
 	docker run -it \
 	-v "$(shell pwd):$(BASE_DIR)" \
-	-e DATA_241_API_KEY \
 	$(IMAGE_NAME) /bin/bash
 
 notebook: build
