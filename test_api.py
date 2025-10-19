@@ -2,7 +2,7 @@ import requests
 import os
 
 
-def make_get_request(endpoint, api_key):
+def make_get_request(endpoint):
     # Base URL for the Flask app running in Docker
     base_url = "http://localhost:4000"
     full_url = f"{base_url}{endpoint}"
@@ -35,6 +35,5 @@ def make_get_request(endpoint, api_key):
 
 
 if __name__ == "__main__":
-    api_key = os.environ["DATA_241_API_KEY"]
     endpoint = "/api/v1/row_count"
-    make_get_request(endpoint, api_key)
+    make_get_request(endpoint)
