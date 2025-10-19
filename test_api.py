@@ -1,8 +1,6 @@
 import requests
 import os
 
-os.environ['DATA_241_API_KEY'] = 'jeju'
-
 def make_get_request(endpoint, api_key):
     # Base URL for the Flask app running in Docker
     base_url = "http://localhost:4000"  
@@ -10,7 +8,7 @@ def make_get_request(endpoint, api_key):
 
     # Define the headers
     headers = {
-        'DATA-241-API-KEY': 'jeju',  # API key in the header
+        'DATA-241-API-KEY': 'bali',  # API key in the header
         'Content-Type': 'application/json'
     }
 
@@ -37,5 +35,5 @@ def make_get_request(endpoint, api_key):
 
 if __name__ == "__main__":
     api_key = os.environ['DATA_241_API_KEY']
-    endpoint = '/api/v1/unique_nasdaq_stock_count'
+    endpoint = '/api/v1/row_count'
     make_get_request(endpoint, api_key)

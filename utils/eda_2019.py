@@ -5,8 +5,12 @@ from zipfile import ZipFile
 
 import pandas as pd
 
-RAW_DATA_PATH = Path("src/data/raw_data")
-
+path_in_src = Path("src/data/raw_data")
+path_in_root = Path("data/raw_data")
+if path_in_src.exists():
+    RAW_DATA_PATH = path_in_src
+elif path_in_root.exists():
+    RAW_DATA_PATH = path_in_root
 
 def load_zip(zip_path: Path, market: str) -> pd.DataFrame:
     """Loads the zipped files into one dataframe with added market column"""
