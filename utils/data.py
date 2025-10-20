@@ -1,4 +1,4 @@
-'''Data loading utilities for zipped CSV files'''
+"""Data loading utilities for zipped CSV files"""
 
 from pathlib import Path
 from zipfile import ZipFile
@@ -7,9 +7,9 @@ import pandas as pd
 
 RAW_DATA_PATH = Path("src/data/raw_data")
 
+
 def load_zip(zip_filename: Path, market: str) -> pd.DataFrame:
-    """
-    Loads all CSV files from a zip archive into a single pandas DataFrame.
+    """Loads all CSV files from a zip archive into a single pandas DataFrame.
 
     Args:
         zip_filename (str): The name of the zip file (e.g., "NASDAQ_2019.zip")
@@ -26,10 +26,9 @@ def load_zip(zip_filename: Path, market: str) -> pd.DataFrame:
     df["market"] = market
     return df
 
+
 def load_stock_data() -> pd.DataFrame:
-    """
-    Loads and concatenates all required stock data from their zip files.
-    """
+    """Loads and concatenates all required stock data from their zip files."""
     stock_df = pd.concat(
         [
             load_zip("NASDAQ_2019.zip", "NASDAQ"),
@@ -39,9 +38,9 @@ def load_stock_data() -> pd.DataFrame:
     )
     return stock_df
 
+
 def get_unique_stock_count_by_market(df: pd.DataFrame, market: str) -> int:
-    """
-    Calculates the number of unique stock symbols for a given market.
+    """Calculates the number of unique stock symbols for a given market.
 
     Args:
         df (pd.DataFrame): The main stock DataFrame.
@@ -54,4 +53,3 @@ def get_unique_stock_count_by_market(df: pd.DataFrame, market: str) -> int:
     market_stocks = df[df["market"] == market_name]
     count = market_stocks["Symbol"].nunique()
     return int(count)
-

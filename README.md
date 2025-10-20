@@ -20,15 +20,6 @@ This repository makes used of Make to automate the building and running of the d
 - To run the dokcer image in jupyter notebook mode, please type in: `make notebook`
 - To run the flask app, please type in: `make flask`
 
-Alternatively, you can also build and run the docker image manually using the following commands.
- `docker build . -t data241`
-
-Note that the image name in the above command is `data241`.
-
-To run the image type in the following: `docker run -t data241`
-
-as you can see we are running the data241 image.
-
 ##  Group Members
 | Name | GitHub Handle |
 | :--- | :--- |

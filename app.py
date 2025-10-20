@@ -1,30 +1,16 @@
 """Flask App for Part 2"""
 
-# Standard library
-import json
+from flask import Flask
 
-# Third-party
-from flask import Flask, Response
-
-# Local
 from utils.auth import require_api_key
 from utils.data import get_unique_stock_count_by_market, load_stock_data
+from utils.responses import create_json_response
 
-# Creating a Flask Application with default
-# parameters and a name.
+# Creating a Flask Application
 app = Flask(__name__)
 
 # Load stock data
 stock_df = load_stock_data()
-
-
-# Helper function to create JSON responses
-def create_json_response(data: dict, status_code: int = 200) -> Response:
-    """Serializes a dictionary to a JSON response object."""
-    json_data = json.dumps(data)
-    return Response(
-        response=json_data, status=status_code, mimetype="application/json"
-    )
 
 
 # API Endpoints
