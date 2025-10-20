@@ -1,16 +1,18 @@
-'''Authentication utilities for API key protection'''
+"""Authentication utilities for API key protection"""
 
 import os
 from functools import wraps
-from flask import request, Response
+
+from flask import Response, request
+
 
 def require_api_key(f):
-    """
-    Decorator to protect endpoints with an API key.
+    """Decorator to protect endpoints with an API key.
 
     Checks for 'DATA-241-API-KEY' in the request headers and
     validates it against the 'DATA_241_API_KEY' environment variable.
     """
+
     @wraps(f)
     def decorated_function(*args, **kwargs):
         api_key_host = os.environ.get("DATA_241_API_KEY")
@@ -24,4 +26,5 @@ def require_api_key(f):
                 status=401,
                 headers={"Content-type": "text/html"},
             )
+
     return decorated_function
