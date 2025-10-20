@@ -2,94 +2,56 @@
 
 # Standard library
 import json
-import os
 
 # Third-party
-import pandas as pd
-from flask import Flask, Response, request
+from flask import Flask, Response
 
 # Local
-from utils.eda_2019 import load_zip
+from utils.auth import require_api_key
+from utils.data import get_unique_stock_count_by_market, load_stock_data
 
 # Creating a Flask Application with default
 # parameters and a name.
 app = Flask(__name__)
 
+# Load stock data
+stock_df = load_stock_data()
+
+
+# Helper function to create JSON responses
+def create_json_response(data: dict, status_code: int = 200) -> Response:
+    """Serializes a dictionary to a JSON response object."""
+    json_data = json.dumps(data)
+    return Response(
+        response=json_data, status=status_code, mimetype="application/json"
+    )
+
 
 # API Endpoints
 @app.route("/api/v1/row_count", methods=["GET"])
+@require_api_key
 def get_row_count():
     """Returns the total number of rows in the dataset."""
-    api_key_host = os.environ.get("DATA_241_API_KEY", None)
-    api_key_request = request.headers.get("DATA-241-API-KEY", None)
-
     count = len(stock_df)
-    result = {"row_count": count}
-    json_response = json.dumps(result)
-    if api_key_request and api_key_host == api_key_request:
-        return Response(
-            response=json_response, status=200, mimetype="application/json"
-        )
-    else:
-        return Response(
-            "Api Key Mismatch",
-            status=401,
-            headers={"Content-type": "text/html"},
-        )
+    return create_json_response({"row_count": count})
 
 
 @app.route("/api/v1/unique_nyse_stock_count", methods=["GET"])
+@require_api_key
 def get_unique_nyse_stock_count():
     """Returns the count of unique NYSE stocks."""
-    api_key_host = os.environ.get("DATA_241_API_KEY", None)
-    api_key_request = request.headers.get("DATA-241-API-KEY", None)
-
-    if api_key_request and api_key_host == api_key_request:
-        nyse_stocks = stock_df[stock_df["market"] == "NYSE"]
-        count = nyse_stocks["Symbol"].nunique()
-        result = {"unique_nyse_stock_count": int(count)}
-        json_response = json.dumps(result)
-        return Response(
-            response=json_response, status=200, mimetype="application/json"
-        )
-    else:
-        return Response(
-            "Api Key Mismatch",
-            status=401,
-            headers={"Content-type": "text/html"},
-        )
+    count = get_unique_stock_count_by_market(stock_df, "NYSE")
+    return create_json_response({"unique_nyse_stock_count": count})
 
 
 @app.route("/api/v1/unique_nasdaq_stock_count", methods=["GET"])
+@require_api_key
 def get_unique_nasdaq_stock_count():
     """Returns the count of unique NASDAQ stocks."""
-    api_key_host = os.environ.get("DATA_241_API_KEY", None)
-    api_key_request = request.headers.get("DATA-241-API-KEY", None)
-
-    if api_key_request and api_key_host == api_key_request:
-        nasdaq_stocks = stock_df[stock_df["market"] == "NASDAQ"]
-        count = nasdaq_stocks["Symbol"].nunique()
-        result = {"unique_nasdaq_stock_count": int(count)}
-        json_response = json.dumps(result)
-        return Response(
-            response=json_response, status=200, mimetype="application/json"
-        )
-    else:
-        return Response(
-            "Api Key Mismatch",
-            status=401,
-            headers={"Content-type": "text/html"},
-        )
+    count = get_unique_stock_count_by_market(stock_df, "NASDAQ")
+    return create_json_response({"unique_nasdaq_stock_count": count})
 
 
+# App Startup
 if __name__ == "__main__":
-    # Load and concatenate NASDAQ and NYSE data
-    stock_df = pd.concat(
-        [
-            load_zip("NASDAQ_2019.zip", "NASDAQ"),
-            load_zip("NYSE_2019.zip", "NYSE"),
-        ],
-        ignore_index=True,
-    )
-
-    app.run(host="0.0.0.0", port=5000)
+    app.run(host="0.0.0.0", port=5000, debug=True)

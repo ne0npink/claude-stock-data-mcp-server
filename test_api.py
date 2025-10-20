@@ -9,7 +9,7 @@ def make_get_request(endpoint):
 
     # Define the headers
     headers = {
-        "DATA-241-API-KEY": "jeju",  # API key in the header
+        "DATA-241-API-KEY": "wrong",  # API key in the header
         "Content-Type": "application/json",
     }
 
@@ -35,5 +35,6 @@ def make_get_request(endpoint):
 
 
 if __name__ == "__main__":
-    endpoint = "/api/v1/row_count"
-    make_get_request(endpoint)
+    make_get_request("/api/v1/row_count")
+    make_get_request("/api/v1/unique_nasdaq_stock_count")
+    make_get_request("/api/v1/unique_nyse_stock_count")

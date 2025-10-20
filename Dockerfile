@@ -8,9 +8,12 @@ WORKDIR /app
 
 # Copy dependency files
 COPY pyproject.toml .
-COPY . .
 
 # Install dependencies and run the script
 RUN uv venv
 RUN uv sync
-CMD ["uv", "run", "python", "utils/eda_2019.py"]
+
+# Copy the rest of your app's source code
+COPY . .
+
+CMD ["/bin/bash"]
