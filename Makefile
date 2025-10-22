@@ -1,7 +1,7 @@
 IMAGE_NAME=data241
 BASE_DIR=/app/src
 
-.PHONY: build notebook interactive
+.PHONY: build notebook interactive flask
 
 build:
 	docker build . -t $(IMAGE_NAME)
