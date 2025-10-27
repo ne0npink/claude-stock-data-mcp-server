@@ -4,11 +4,15 @@
 Our group will be working on a large software engineering project as a part of the DATA 24100 course. This is an ongoing projct leading up to build up to our final API and backend.
 
 ## Repository Structure
-All data files can be foundin the `/data` directory. The `/utils` directory contains utility scripts and modules that support the main application. These utilities include data processing functions, helper functions, and other reusable code components that facilitate the development and maintenance of the project.
+The `/stock_app` contains all API endpoint and their functions.
+
+The `/data_utils` directory contains utility scripts and modules that handles data loading and processing. The `/route_utils` directory contains decorators including API authentication capabilities.
 
 The raw files used in the repository can be all found [here](https://github.com/NickRoss/2025-Data-24100/tree/main/project_data).
 
-`NASDAQ_2019.zip` and `NYSE_2019.zip` are the two datasets required for full functionality.
+## Environment Variable Requirements
+`DATA_241_API_KEY` has to be set up in the host environment and be included in the header for any request sent to Flask.
+`RAW_DATA_DIR` has to include the path information to the raw data files (.zip files) in the host environment.
 
 ## Branching Strategy
 We will be using the Gitflow branching strategy. The `main` branch will always contain production-ready code. Other branches will be used for development and feature additions. All code will be merged into the `main` branch via pull requests, which will be reviewed by at least one other group member.
