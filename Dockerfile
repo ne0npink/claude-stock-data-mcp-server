@@ -13,7 +13,4 @@ COPY pyproject.toml .
 RUN uv venv
 RUN uv sync
 
-# Copy the rest of your app's source code
-COPY . .
-
 CMD ["/bin/bash"]
