@@ -2,8 +2,8 @@
 
 from flask import jsonify
 
-from stock_app.auth_utils.auth import require_api_key
-from stock_app.data_utils.data import get_unique_stock_count_by_market, load_stock_data
+from stock_app.route_utils.auth_utils import require_api_key
+from stock_app.data_utils.loading_utils import load_stock_data
 
 BASE_URL = "/api/v1"
 stock_df = load_stock_data()
@@ -17,13 +17,13 @@ def get_row_count():
 
 def get_unique_nyse_stock_count():
     """Returns the count of unique NYSE stocks."""
-    count = get_unique_stock_count_by_market(stock_df, "NYSE")
+    count = stock_df[stock_df["market"] == "NYSE"]["Symbol"].nunique()
     return jsonify({"unique_nyse_stock_count": count}), 200
 
 
 def get_unique_nasdaq_stock_count():
     """Returns the count of unique NASDAQ stocks."""
-    count = get_unique_stock_count_by_market(stock_df, "NASDAQ")
+    count = stock_df[stock_df["market"] == "NASDAQ"]["Symbol"].nunique()
     return jsonify({"unique_nasdaq_stock_count": count}), 200
     
 

@@ -2,7 +2,7 @@
 
 from flask import Flask
 from stock_app.api.v1.routes import register_v1_routes
-from stock_app.api.v1.routes import register_v2_routes
+from stock_app.api.v2.routes import register_v2_routes
 
 def create_app():
     app = Flask(__name__)
