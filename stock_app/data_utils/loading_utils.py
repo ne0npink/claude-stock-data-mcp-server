@@ -46,19 +46,3 @@ def load_stock_data() -> pd.DataFrame:
     # Concatenate all DataFrames into a single DataFrame
     stock_df = pd.concat(all_frames, ignore_index=True)
     return stock_df
-
-
-def get_unique_stock_count_by_market(df: pd.DataFrame, market: str) -> int:
-    """Calculates the number of unique stock symbols for a given market.
-
-    Args:
-        df (pd.DataFrame): The main stock DataFrame.
-        market (str): The market to filter by (e.g., "NYSE", "NASDAQ").
-
-    Returns:
-        int: The count of unique symbols.
-    """
-    market_name = market.upper()
-    market_stocks = df[df["market"] == market_name]
-    count = market_stocks["Symbol"].nunique()
-    return int(count)

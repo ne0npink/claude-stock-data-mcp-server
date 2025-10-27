@@ -2,8 +2,8 @@
 
 from flask import jsonify
 
-from stock_app.auth_utils.auth import require_api_key
-from stock_app.data_utils.data import get_unique_stock_count_by_market, load_stock_data
+from stock_app.route_utils.auth_utils import require_api_key
+from stock_app.data_utils.loading_utils import load_stock_data
 
 BASE_URL = "/api/v2"
 stock_df = load_stock_data()
