@@ -13,4 +13,5 @@ COPY pyproject.toml .
 RUN uv venv
 RUN uv sync
 
+# Start a bash shell by default
 CMD ["/bin/bash"]

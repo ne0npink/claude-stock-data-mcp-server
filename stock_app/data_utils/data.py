@@ -1,12 +1,12 @@
 """Data loading utilities for zipped CSV files"""
 
+import os
 from pathlib import Path
 from zipfile import ZipFile
 
 import pandas as pd
 
-RAW_DATA_PATH = Path("src/data/raw_data")
-
+RAW_DATA_PATH = Path(os.environ.get("RAW_DATA_DIR"))
 
 def load_zip(zip_filename: Path, market: str) -> pd.DataFrame:
     """Loads all CSV files from a zip archive into a single pandas DataFrame.
@@ -21,21 +21,30 @@ def load_zip(zip_filename: Path, market: str) -> pd.DataFrame:
     """
     frames = []
     with ZipFile(RAW_DATA_PATH / zip_filename) as zf:
-        frames = (pd.read_csv(zf.open(name)) for name in zf.namelist())
+        frames = (
+            pd.read_csv(zf.open(name), parse_dates=['Date']) 
+            for name in zf.namelist()
+        )
         df = pd.concat(frames, ignore_index=True)
+    
     df["market"] = market
     return df
 
 
 def load_stock_data() -> pd.DataFrame:
     """Loads and concatenates all required stock data from their zip files."""
-    stock_df = pd.concat(
-        [
-            load_zip("NASDAQ_2019.zip", "NASDAQ"),
-            load_zip("NYSE_2019.zip", "NYSE"),
-        ],
-        ignore_index=True,
-    )
+    
+    all_frames = []
+    
+    for zip_filepath in RAW_DATA_PATH.glob("*.zip"):
+        # Infer market name from filename (e.g., "NASDAQ_2019.zip")
+        filename_stem = zip_filepath.stem
+        market_name = filename_stem.split("_")[0]        
+        # Load the zip file using the modified function
+        df = load_zip(zip_filepath, market_name)
+        all_frames.append(df)
+    # Concatenate all DataFrames into a single DataFrame
+    stock_df = pd.concat(all_frames, ignore_index=True)
     return stock_df
 
 
