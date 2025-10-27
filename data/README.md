@@ -1,3 +1,4 @@
 # About /data Directory
-All data files can be found in the `/data` directory. The raw files used in the repository can be all found in `/raw_data`. This directory also serves as the working directory for any temporary files generated during data processing and analysis.
+This directory serves as the working directory for any temporary files generated during data processing and analysis.
 
+The raw files used in the repository can be all found in `[/raw_data](https://github.com/NickRoss/2025-Data-24100/tree/main/project_data)`.

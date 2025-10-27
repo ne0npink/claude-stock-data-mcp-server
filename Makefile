@@ -1,6 +1,7 @@
 IMAGE_NAME=data241
 BASE_DIR=/app/src
 
+
 .PHONY: build notebook interactive flask
 
 build:
@@ -21,6 +22,8 @@ notebook: build
 flask: build
 	docker run -p 4000:5000 \
 	-v "$(shell pwd):$(BASE_DIR)" \
+	-v "$(RAW_DATA_DIR):$(BASE_DIR)/data" \
 	-e DATA_241_API_KEY \
+	-e RAW_DATA_DIR="$(BASE_DIR)/data" \
 	$(IMAGE_NAME) \
 	uv run python src/app.py 
