@@ -22,7 +22,7 @@ def load_zip(zip_filename: Path, market: str) -> pd.DataFrame:
     frames = []
     with ZipFile(RAW_DATA_PATH / zip_filename) as zf:
         frames = (
-            pd.read_csv(zf.open(name), parse_dates=['Date']) 
+            pd.read_csv(zf.open(name), parse_dates=['Date'])
             for name in zf.namelist()
         )
         df = pd.concat(frames, ignore_index=True)
