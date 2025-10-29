@@ -1,28 +1,29 @@
 """v1 APIs"""
 
-from flask import jsonify
+from flask import jsonify, current_app
 
 from stock_app.route_utils.auth_utils import require_api_key
-from stock_app.data_utils.loading_utils import load_stock_data
 
 BASE_URL = "/api/v1"
-stock_df = load_stock_data()
 
 
 def get_row_count():
     """Returns the total number of rows in the dataset."""
+    stock_df = current_app.stock_df
     count = len(stock_df)
     return jsonify({"row_count": count}), 200
 
 
 def get_unique_nyse_stock_count():
     """Returns the count of unique NYSE stocks."""
+    stock_df = current_app.stock_df
     count = stock_df[stock_df["market"] == "NYSE"]["Symbol"].nunique()
     return jsonify({"unique_nyse_stock_count": count}), 200
 
 
 def get_unique_nasdaq_stock_count():
     """Returns the count of unique NASDAQ stocks."""
+    stock_df = current_app.stock_df
     count = stock_df[stock_df["market"] == "NASDAQ"]["Symbol"].nunique()
     return jsonify({"unique_nasdaq_stock_count": count}), 200
     

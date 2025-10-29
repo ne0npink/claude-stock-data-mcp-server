@@ -1,19 +1,17 @@
 """v2 APIs"""
 
-from flask import jsonify
+from flask import jsonify, current_app
 import pandas as pd
 
 from stock_app.route_utils.auth_utils import require_api_key
-from stock_app.data_utils.loading_utils import load_stock_data
 
 BASE_URL = "/api/v2"
-stock_df = load_stock_data()
 
-available_years = set(stock_df['Date'].dt.year.unique())
-available_symbols = set(stock_df['Symbol'].str.upper().unique())
 
 def get_row_count_by_year(year):
     """Returns the total row count for a specific year."""
+    stock_df = current_app.stock_df
+    available_years = set(stock_df['Date'].dt.year.unique())
     if year not in available_years:
         response = jsonify({"Error": f"{year} is invalid year value."}), 404
         return response
@@ -26,6 +24,8 @@ def get_row_count_by_year(year):
         
 def build_symbol_response(symbol: str, processing_func, *args, **kwargs) -> pd.DataFrame:
     """Handles repeated logic across different endpoints."""
+    stock_df = current_app.stock_df
+    available_symbols = set(stock_df['Symbol'].str.upper().unique())
     # Check symbol validity.
     symbol_upper = symbol.upper()
     if symbol_upper not in available_symbols:
