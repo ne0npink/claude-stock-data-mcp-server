@@ -1,17 +1,15 @@
 # Basic docker image designated by the course
 FROM astral/uv:python3.12-bookworm
-
-ENV PYTHONUNBUFFERED=1
-
-# Create working directory
 WORKDIR /app
 
 # Copy dependency files
 COPY pyproject.toml .
 
-# Install dependencies and run the script
+RUN apt-get update 
+RUN apt-get install -y sqlite3
+# Create a virtual environment and set the location to /app/.venv
 RUN uv venv
 RUN uv sync
 
-# Start a bash shell by default
+ENV PYTHONUNBUFFERED=1
 CMD ["/bin/bash"]

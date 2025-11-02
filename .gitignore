@@ -1,4 +1,8 @@
 /.vscode
 *.yaml
 *.pyc
+*.db
 uv.lock
+/data/raw_data
+/data/raw_csvs
+.DS_Store
