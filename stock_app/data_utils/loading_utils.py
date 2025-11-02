@@ -128,7 +128,11 @@ def load_single_csv_to_db(conn: sqlite3.Connection,
             'Volume': header.index('Volume'),
         }
         batch = []
-        locale.setlocale(locale.LC_TIME, 'en_US.UTF-8')
+        month_map = {
+            'Jan': '01', 'Feb': '02', 'Mar': '03', 'Apr': '04',
+            'May': '05', 'Jun': '06', 'Jul': '07', 'Aug': '08',
+            'Sep': '09', 'Oct': '10', 'Nov': '11', 'Dec': '12'
+        }
         for row in reader:
             open_val = float(row[indices['Open']])
             high_val = float(row[indices['High']])
@@ -136,8 +140,9 @@ def load_single_csv_to_db(conn: sqlite3.Connection,
             close_val = float(row[indices['Close']])
             volume_val = int(row[indices['Volume']])
             date_str = row[indices['Date']]
-            parsed_date = datetime.strptime(date_str, '%d-%b-%Y')
-            formatted_date = parsed_date.strftime('%Y-%m-%d')
+            day, mon_abbr, year = date_str.split('-')
+            mon_num = month_map[mon_abbr]
+            formatted_date = f"{year}-{mon_num}-{day}"
             batch.append((
                         row[indices['Symbol']],
                         formatted_date,
