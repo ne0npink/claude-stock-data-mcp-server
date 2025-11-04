@@ -4,7 +4,7 @@
 Our group will be working on a large software engineering project as a part of the DATA 24100 course. This is an ongoing projct leading up to build up to our final API and backend.
 
 ## Repository Structure
-The `/stock_app` contains all API endpoint and their functions.
+The `/stock_app` contains all API endpoint and utility functions.
 
 The `/data_utils` directory contains utility scripts and modules that handles data loading and processing. The `/route_utils` directory contains decorators including API authentication capabilities.
 
@@ -23,6 +23,15 @@ This repository makes used of Make to automate the building and running of the d
 - To run the docker image in interactive mode, please type in: `make interactive`
 - To run the dokcer image in jupyter notebook mode, please type in: `make notebook`
 - To run the flask app, please type in: `make flask`
+
+The following are make commands for SQLite databse control.
+- To create a new SQLite database, please type in : `make db_create`
+- To load data from the zipped files into preexisting database, please type in: `make db_load`
+- To remove the database, please type in `make db_rm`
+- To wipe any preexisting database, create new, and load the database, please type in: `make db_clean`
+- To open the database in interactive mode, please type in : `db_interactive`
+
+It make take some time to load the database.
 
 ##  Group Members
 | Name | GitHub Handle |
