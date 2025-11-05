@@ -2,46 +2,19 @@
 import csv
 import os
 import sqlite3
-import locale
 
-from datetime import datetime
 from pathlib import Path
 from zipfile import ZipFile
 
-DB_PATH = os.environ["DB_PATH"]
+from db_utils import (
+    create_db_connection, 
+    execute_sql_command
+)
+
 DATA_DIR = os.environ["DATA_DIR"]
 RAW_DATA_DIR = Path(os.environ.get("RAW_DATA_DIR"))
 RAW_CSV_DIR = Path(DATA_DIR) / "raw_csvs"
 
-def execute_query(sql_query, params:tuple = None) -> list[dict]:
-    """
-    Low memory version of loading command command
-    """
-    conn = create_db_connection()
-    try:
-        cursor = conn.cursor()
-        if params:
-            cursor.execute(sql_query, params)
-        else:
-            cursor.execute(sql_query)
-            
-        description_info = cursor.description
-        headers = [x[0] for x in description_info]
-        return_dict_list = []
-
-        while True:
-            single_result = cursor.fetchone()
-
-            if not single_result:
-                break
-
-            single_result_dict = dict(zip(headers, single_result))
-            return_dict_list.append(single_result_dict)
-
-        return return_dict_list
-    finally:
-        if conn:
-            conn.close()
 
 def unzip_all_files():
     """
@@ -57,54 +30,6 @@ def unzip_all_files():
         with ZipFile(zip_filepath) as zf:
             zf.extractall(market_dir)    
     print("All raw data files successfully unzipped.")
-
-
-def create_empty_sqlite_db(db_path=None) -> bool:
-    """Creates an empty SQLite database at the specified path.
-    Errors out if a database already exists at that path.
-
-    Parameters:
-        path (str): The file path where the SQLite database will be created.
-
-    """
-    if not db_path:
-        db_path = DB_PATH
-        
-    if os.path.exists(db_path):
-        raise FileExistsError(f"Database already exists at {db_path}")
-
-    os.makedirs(os.path.dirname(db_path), exist_ok=True)
-    conn = sqlite3.connect(db_path)
-    conn.close()
-    
-    print(f"Database created at {db_path}")
-    return True
-
-
-def create_db_connection(db_path=None) -> sqlite3.Connection:
-    """Sqlite specific connection function
-    takes in the db_path
-    """
-    if not db_path:
-        db_path = DB_PATH
-
-    if not os.path.exists(db_path):
-        raise FileExistsError(f"Database does not exist at: {db_path}")
-
-    conn = sqlite3.connect(db_path)
-    return conn
-
-
-def rm_db(db_path=None) -> None:
-    """Delete the Database file–not recoverable, be careful"""
-    if not db_path:
-        db_path = DB_PATH
-
-    if os.path.exists(db_path):
-        os.remove(db_path)
-
-    print(f"Database at {db_path} removed")
-    return None
 
 
 def load_single_csv_to_db(conn: sqlite3.Connection,
@@ -160,7 +85,6 @@ def load_single_csv_to_db(conn: sqlite3.Connection,
         """
     cur = conn.cursor()
     cur.executemany(insert_sql, batch)
-    conn.commit()
     return cur.rowcount
 
 
@@ -184,24 +108,17 @@ def load_all_csvs_to_db(conn: sqlite3.Connection, table_name: str):
                 if rows > 0:
                     print(f"  - Loaded {rows} rows from {csv_path.name}")
                     total_rows += rows
+    conn.commit
     print(f"Database load complete. Loaded {total_rows} total rows.")
 
 
-
-def execute_sql_command(conn, sql_query):
-    """Execute the given SQL query"""
-    cur = conn.cursor()
-    cur.execute(sql_query)
-    conn.commit()
-    return None
-
-
-def create_stock_table(conn: sqlite3.Connection, table_name: str) -> None:
+def create_stock_table(table_name: str) -> None:
     """Create an table for stock data"""
+    conn = create_db_connection()
     create_table_stock = f"""
     CREATE TABLE IF NOT EXISTS {table_name} (
         Symbol TEXT,
-        Date TEXT,
+        Date DATE,
         Open REAL,
         High REAL,
         Low REAL,
@@ -209,18 +126,21 @@ def create_stock_table(conn: sqlite3.Connection, table_name: str) -> None:
         Volume INTEGER,
         market TEXT,
         PRIMARY KEY (Date, Symbol)
-    )
+    );
     """
     execute_sql_command(conn, create_table_stock)
-    index_sql = f"CREATE INDEX IF NOT EXISTS idx_symbol ON {table_name} (Symbol)"
-    execute_sql_command(conn, index_sql)
-    index_sql_year = f"CREATE INDEX IF NOT EXISTS idx_year ON {table_name} (strftime('%Y', Date))"
-    execute_sql_command(conn, index_sql_year)
+    conn.commit
+    
+def create_stock_table_index(conn, table_name: str) -> None:
+    index_sql_symbol_query = f"CREATE INDEX IF NOT EXISTS idx_symbol ON {table_name} (Symbol)"
+    execute_sql_command(conn, index_sql_symbol_query)
+    index_sql_year_query = f"CREATE INDEX IF NOT EXISTS idx_year ON {table_name} (strftime('%Y', Date))"
+    execute_sql_command(conn, index_sql_year_query)
+    conn.commit
 
 
-def create_and_load_stock_data(table_name) -> None:
-    unzip_all_files()
+def load_stock_data(table_name) -> None:
     conn = create_db_connection()
-    create_stock_table(conn, table_name)
+    unzip_all_files()
     load_all_csvs_to_db(conn, table_name)
-    conn.close()
+    create_stock_table_index(conn, table_name)
