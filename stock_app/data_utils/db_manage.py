@@ -1,11 +1,11 @@
 import argparse
 import os
 
-from loading_utils import (
+from .loading_utils import (
     load_stock_data,
     create_stock_table,
 )
-from db_utils import (
+from .db_utils import (
     create_empty_sqlite_db,
     rm_db,
 )

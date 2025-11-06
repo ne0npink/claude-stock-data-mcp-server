@@ -6,7 +6,7 @@ import sqlite3
 from pathlib import Path
 from zipfile import ZipFile
 
-from db_utils import (
+from .db_utils import (
     create_db_connection, 
     execute_sql_command
 )

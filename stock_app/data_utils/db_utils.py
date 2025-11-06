@@ -20,7 +20,7 @@ def create_db_connection(db_path=None) -> sqlite3.Connection:
     return conn
 
 
-def create_empty_sqlite_db(db_path=None) -> None:
+def create_empty_sqlite_db(db_path=None) -> bool:
     """Creates an empty SQLite database at the specified path.
     Errors out if a database already exists at that path.
 
@@ -39,6 +39,7 @@ def create_empty_sqlite_db(db_path=None) -> None:
     conn.close()
     
     print(f"Database created at {db_path}")
+    return True
 
 
 def rm_db(db_path=None) -> None:
@@ -50,6 +51,31 @@ def rm_db(db_path=None) -> None:
         os.remove(db_path)
 
     print(f"Database at {db_path} removed")
+
+
+def execute_query(sql_query, params:tuple = None) -> list[dict]:
+    """
+    Low memory version of loading command
+    """
+    conn = create_db_connection()
+    cursor = conn.cursor()
+    if params:
+        cursor.execute(sql_query, params)
+    else:
+        cursor.execute(sql_query)
+           
+    description_info = cursor.description
+    headers = [x[0] for x in description_info]
+    return_dict_list = []
+    
+    while True:
+        single_result = cursor.fetchone()
+        if not single_result:
+            break
+
+        single_result_dict = dict(zip(headers, single_result))
+        return_dict_list.append(single_result_dict)
+    return return_dict_list
 
 
 def execute_sql_command(conn, sql_query):

@@ -51,7 +51,7 @@ def get_row_count() -> tuple[Response, int]:
 def get_unique_nyse_stock_count() -> tuple[Response, int]:
     """Returns the count of unique NYSE stocks."""
     query = f"""
-        SELECT COUNT(DISTINCT Symbol) as nyse_count 
+        SELECT COUNT(DISTINCT Symbol) as nyse_count
         FROM {TABLE_NAME} 
         WHERE market = ?
     """
