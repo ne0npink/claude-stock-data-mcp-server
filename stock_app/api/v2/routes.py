@@ -4,7 +4,7 @@ from flask import Flask, jsonify, Response
 from typing import Tuple
 
 from stock_app.route_utils.auth_utils import require_api_key
-from stock_app.data_utils.loading_utils import execute_query
+from stock_app.data_utils.db_utils import execute_query
 
 
 BASE_URL = "/api/v2"
