@@ -5,6 +5,7 @@ WORKDIR /app
 # Copy dependency files
 COPY pyproject.toml .
 
+# Sqlite Functionality
 RUN apt-get update 
 RUN apt-get install -y sqlite3
 # Create a virtual environment and set the location to /app/.venv

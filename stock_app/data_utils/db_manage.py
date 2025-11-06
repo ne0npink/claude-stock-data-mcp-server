@@ -1,8 +1,11 @@
 import argparse
 import os
 
-from loading_utils import (
-    create_and_load_stock_data,
+from .loading_utils import (
+    load_stock_data,
+    create_stock_table,
+)
+from .db_utils import (
     create_empty_sqlite_db,
     rm_db,
 )
@@ -23,11 +26,13 @@ if __name__ == "__main__":
 
     if args.command == "db_create":
         create_empty_sqlite_db()
+        create_stock_table(table_name)
     if args.command == "db_load":
-        create_and_load_stock_data(table_name)
+        load_stock_data(table_name)
     if args.command == "db_rm":
         rm_db()
     if args.command == "db_clean":
         rm_db()
         create_empty_sqlite_db()
-        create_and_load_stock_data(table_name)
+        create_stock_table(table_name)
+        load_stock_data(table_name)

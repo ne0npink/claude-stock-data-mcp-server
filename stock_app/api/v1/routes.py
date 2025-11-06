@@ -2,6 +2,7 @@
 
 from flask import Response
 from typing import Tuple
+from stock_app.data_utils.db_utils import execute_query
 from stock_app.route_utils.auth_utils import require_api_key
 from stock_app.route_utils.query_utils_v1 import * 
 
