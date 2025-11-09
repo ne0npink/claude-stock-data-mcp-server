@@ -1,4 +1,5 @@
 """File system operations for data loading."""
+
 import os
 from pathlib import Path
 from zipfile import ZipFile
@@ -16,17 +17,17 @@ def unzip_all_files() -> None:
     (extracted from the zip filename prefix before the first underscore).
 
     """
-    os.makedirs(RAW_CSV_DIR, exist_ok=True)
+    RAW_CSV_DIR.mkdir(parents=True, exist_ok=True)
     print(f"Unzipping files to {RAW_CSV_DIR}...")
-    
+
     for zip_filepath in RAW_DATA_DIR.glob("*.zip"):
         market_name = zip_filepath.stem.split("_")[0]
         market_dir = RAW_CSV_DIR / market_name
-        os.makedirs(market_dir, exist_ok=True)
-        
+        market_dir.mkdir(parents=True, exist_ok=True)
+
         with ZipFile(zip_filepath) as zf:
             zf.extractall(market_dir)
-    
+
     print("All raw data files successfully unzipped.")
 
 
@@ -42,12 +43,12 @@ def get_market_csv_paths() -> dict[str, list[Path]]:
 
     """
     market_csvs = {}
-    
+
     for market_dir in RAW_CSV_DIR.iterdir():
         if market_dir.is_dir():
             market_name = market_dir.name
             csv_files = list(market_dir.glob("*.csv"))
             if csv_files:
                 market_csvs[market_name] = csv_files
-    
+
     return market_csvs

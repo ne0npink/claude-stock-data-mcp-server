@@ -2,6 +2,7 @@
 
 import os
 import sqlite3
+from pathlib import Path
 
 DB_PATH = os.environ["DB_PATH"]
 
@@ -14,7 +15,7 @@ def create_db_connection(db_path=None) -> sqlite3.Connection:
     if not db_path:
         db_path = DB_PATH
 
-    if not os.path.exists(db_path):
+    if not Path(db_path).exists():
         raise FileExistsError(f"Database does not exist at: {db_path}")
 
     conn = sqlite3.connect(db_path)
@@ -33,10 +34,12 @@ def create_empty_sqlite_db(db_path=None) -> bool:
     if not db_path:
         db_path = DB_PATH
 
-    if os.path.exists(db_path):
+    db_file = Path(db_path)
+
+    if db_file.exists():
         raise FileExistsError(f"Database already exists at {db_path}")
 
-    os.makedirs(os.path.dirname(db_path), exist_ok=True)
+    db_file.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(db_path)
     conn.close()
 
@@ -49,8 +52,9 @@ def rm_db(db_path=None) -> None:
     if not db_path:
         db_path = DB_PATH
 
-    if os.path.exists(db_path):
-        os.remove(db_path)
+    db_file = Path(db_path)
+    if db_file.exists():
+        db_file.unlink()
 
     print(f"Database at {db_path} removed")
 

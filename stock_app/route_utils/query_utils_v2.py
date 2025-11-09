@@ -17,7 +17,8 @@ def check_symbol_exists(symbol: str) -> bool:
 def build_symbol_price_response(
     symbol: str, select_clause: str
 ) -> tuple[Response, int]:
-    """Generic helper to build price-related JSON responses for a symbol.
+    """Build price-related JSON responses for a symbol.
+
     Handles symbol checking, query execution, and JSON formatting.
     """
     symbol_upper = symbol.upper()
