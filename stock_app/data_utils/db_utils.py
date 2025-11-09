@@ -1,4 +1,3 @@
-
 """Core database utilities for connection, management, and querying."""
 
 import os
@@ -6,9 +5,11 @@ import sqlite3
 
 DB_PATH = os.environ["DB_PATH"]
 
+
 def create_db_connection(db_path=None) -> sqlite3.Connection:
-    """Sqlite specific connection function
-    takes in the db_path
+    """Create SQLite database connection.
+
+    Sqlite specific connection function that takes in the db_path.
     """
     if not db_path:
         db_path = DB_PATH
@@ -21,7 +22,8 @@ def create_db_connection(db_path=None) -> sqlite3.Connection:
 
 
 def create_empty_sqlite_db(db_path=None) -> bool:
-    """Creates an empty SQLite database at the specified path.
+    """Create an empty SQLite database at the specified path.
+
     Errors out if a database already exists at that path.
 
     Parameters:
@@ -30,14 +32,14 @@ def create_empty_sqlite_db(db_path=None) -> bool:
     """
     if not db_path:
         db_path = DB_PATH
-        
+
     if os.path.exists(db_path):
         raise FileExistsError(f"Database already exists at {db_path}")
 
     os.makedirs(os.path.dirname(db_path), exist_ok=True)
     conn = sqlite3.connect(db_path)
     conn.close()
-    
+
     print(f"Database created at {db_path}")
     return True
 
@@ -53,21 +55,19 @@ def rm_db(db_path=None) -> None:
     print(f"Database at {db_path} removed")
 
 
-def execute_query(sql_query, params:tuple = None) -> list[dict]:
-    """
-    Low memory version of loading command
-    """
+def execute_query(sql_query, params: tuple = None) -> list[dict]:
+    """Low memory version of loading command."""
     conn = create_db_connection()
     cursor = conn.cursor()
     if params:
         cursor.execute(sql_query, params)
     else:
         cursor.execute(sql_query)
-           
+
     description_info = cursor.description
     headers = [x[0] for x in description_info]
     return_dict_list = []
-    
+
     while True:
         single_result = cursor.fetchone()
         if not single_result:

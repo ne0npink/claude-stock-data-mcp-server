@@ -1,14 +1,16 @@
+"""Database management CLI script."""
+
 import argparse
 import os
+import sys
+from pathlib import Path
 
-from .loading_utils import (
-    load_stock_data,
-    create_stock_table,
-)
-from .db_utils import (
-    create_empty_sqlite_db,
-    rm_db,
-)
+# Add parent directory to path for absolute imports
+sys.path.insert(0, str(Path(__file__).parent.parent.parent))
+
+from stock_app.data_utils.data_loader import load_stock_data
+from stock_app.data_utils.db_utils import create_empty_sqlite_db, rm_db
+from stock_app.data_utils.schema_manager import create_stock_table
 
 DATA_DIR = os.environ["DATA_DIR"]
 
