@@ -3,8 +3,7 @@
 from flask import Response, jsonify
 
 from stock_app.data_utils.db_utils import execute_query
-
-TABLE_NAME = "stock_data"
+from stock_app.route_utils.constants import TABLE_NAME
 
 
 def get_row_count() -> tuple[Response, int]:

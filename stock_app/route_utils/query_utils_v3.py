@@ -8,6 +8,41 @@ from stock_app.data_utils.db_utils import (
 )
 
 
+def _check_account_exists(account_id: int) -> bool:
+    """Checks if an account exists in the database.
+
+    Args:
+        account_id: The ID of the account to check
+
+    Returns:
+        True if the account exists, False otherwise.
+
+    """
+    query = "SELECT id FROM accounts WHERE id = ?"
+    result = execute_query(query, (account_id,))
+    return bool(result)
+
+
+def _is_valid_trading_day(symbol: str, date: str) -> bool:
+    """Checks if a symbol-date combination exists in stock_data.
+
+    Args:
+        symbol: The stock symbol
+        date: The date in Y-m-d format
+
+    Returns:
+        True if the symbol-date combination exists, False otherwise.
+
+    """
+    query = """
+        SELECT COUNT(*) as count 
+        FROM stock_data 
+        WHERE Date = ? AND Symbol = ?
+    """
+    result = execute_query(query, (date, symbol))
+    return result[0]["count"] > 0
+
+
 def get_all_accounts() -> tuple[Response, int]:
     """Returns a list of all accounts.
 
@@ -76,10 +111,7 @@ def delete_account(account_id: int) -> tuple[Response, int]:
 
     """
     # Check if account exists
-    check_query = "SELECT id FROM accounts WHERE id = ?"
-    existing = execute_query(check_query, (account_id,))
-
-    if not existing:
+    if not _check_account_exists(account_id):
         return jsonify({"error": "Account not found"}), 404
 
     # Delete account and associated stocks
@@ -188,33 +220,22 @@ def create_stock_holding(
 
     """
     # Check if account exists
-    account_check = "SELECT id FROM accounts WHERE id = ?"
-    account_result = execute_query(account_check, (account_id,))
-
-    if not account_result:
-        return Response("Account not found", status=404)
+    if not _check_account_exists(account_id):
+        return jsonify({"error": "Account not found"}), 404
 
     # Check if purchase_date is a valid trading day
-    check_purchase = """
-        SELECT COUNT(*) as count 
-        FROM stock_data 
-        WHERE Date = ? AND Symbol = ?
-    """
-    purchase_result = execute_query(check_purchase, (purchase_date, symbol))
-
-    if purchase_result[0]["count"] == 0:
-        return Response("Invalid purchase_date: not a trading day", status=400)
+    if not _is_valid_trading_day(symbol, purchase_date):
+        return (
+            jsonify({"error": "Invalid purchase_date: not a trading day"}),
+            400,
+        )
 
     # Check if sale_date is a valid trading day
-    check_sale = """
-        SELECT COUNT(*) as count 
-        FROM stock_data 
-        WHERE Date = ? AND Symbol = ?
-    """
-    sale_result = execute_query(check_sale, (sale_date, symbol))
-
-    if sale_result[0]["count"] == 0:
-        return Response("Invalid sale_date: not a trading day", status=400)
+    if not _is_valid_trading_day(symbol, sale_date):
+        return (
+            jsonify({"error": "Invalid sale_date: not a trading day"}),
+            400,
+        )
 
     # Insert the stock holding
     conn = create_db_connection()
@@ -232,7 +253,7 @@ def create_stock_holding(
     conn.commit()
     conn.close()
 
-    return Response(status=201)
+    return jsonify({}), 201
 
 
 def delete_stock_holding(
@@ -273,7 +294,7 @@ def delete_stock_holding(
     )
 
     if result[0]["count"] == 0:
-        return Response("Stock holding not found", status=404)
+        return jsonify({"error": "Stock holding not found"}), 404
 
     # Delete the stock holding (deletes only one matching row)
     conn = create_db_connection()
@@ -298,7 +319,7 @@ def delete_stock_holding(
     conn.commit()
     conn.close()
 
-    return Response(status=204)
+    return jsonify({}), 204
 
 
 def get_account_return(account_id: int) -> tuple[Response, int]:
@@ -314,10 +335,7 @@ def get_account_return(account_id: int) -> tuple[Response, int]:
 
     """
     # Check if account exists
-    account_query = "SELECT id FROM accounts WHERE id = ?"
-    account_data = execute_query(account_query, (account_id,))
-
-    if not account_data:
+    if not _check_account_exists(account_id):
         return jsonify({"error": "Account not found"}), 404
 
     # Get all stock holdings for this account with price data

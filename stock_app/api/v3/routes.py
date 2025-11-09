@@ -17,6 +17,31 @@ from stock_app.route_utils.query_utils_v3 import (
 BASE_URL = "/api/v3"
 
 
+def _validate_stock_holding_fields(data: dict) -> tuple[Response, int] | None:
+    """Validates required fields for stock holding operations.
+
+    Args:
+        data: Request data dictionary
+
+    Returns:
+        Error response tuple if validation fails, None if all fields valid.
+
+    """
+    if data.get("account_id") is None:
+        return Response("Missing 'account_id' in request body", status=400)
+    if not data.get("symbol"):
+        return Response("Missing 'symbol' in request body", status=400)
+    if not data.get("purchase_date"):
+        return Response("Missing 'purchase_date' in request body", status=400)
+    if not data.get("sale_date"):
+        return Response("Missing 'sale_date' in request body", status=400)
+    if data.get("number_of_shares") is None:
+        return Response(
+            "Missing 'number_of_shares' in request body", status=400
+        )
+    return None
+
+
 def register_v3_routes(app) -> None:
     """Registers v3 API routes with the Flask app."""
 
@@ -91,30 +116,17 @@ def register_v3_routes(app) -> None:
         """
         data = request.get_json()
 
-        account_id = data.get("account_id")
-        symbol = data.get("symbol")
-        purchase_date = data.get("purchase_date")
-        sale_date = data.get("sale_date")
-        number_of_shares = data.get("number_of_shares")
-
-        # Validate all required fields are present
-        if account_id is None:
-            return Response("Missing 'account_id' in request body", status=400)
-        if not symbol:
-            return Response("Missing 'symbol' in request body", status=400)
-        if not purchase_date:
-            return Response(
-                "Missing 'purchase_date' in request body", status=400
-            )
-        if not sale_date:
-            return Response("Missing 'sale_date' in request body", status=400)
-        if number_of_shares is None:
-            return Response(
-                "Missing 'number_of_shares' in request body", status=400
-            )
+        # Validate all required fields
+        validation_error = _validate_stock_holding_fields(data)
+        if validation_error:
+            return validation_error
 
         return create_stock_holding(
-            account_id, symbol, purchase_date, sale_date, number_of_shares
+            data["account_id"],
+            data["symbol"],
+            data["purchase_date"],
+            data["sale_date"],
+            data["number_of_shares"],
         )
 
     @app.route(f"{BASE_URL}/stocks", methods=["DELETE"])
@@ -129,30 +141,17 @@ def register_v3_routes(app) -> None:
         """
         data = request.get_json()
 
-        account_id = data.get("account_id")
-        symbol = data.get("symbol")
-        purchase_date = data.get("purchase_date")
-        sale_date = data.get("sale_date")
-        number_of_shares = data.get("number_of_shares")
-
-        # Validate all required fields are present
-        if account_id is None:
-            return Response("Missing 'account_id' in request body", status=400)
-        if not symbol:
-            return Response("Missing 'symbol' in request body", status=400)
-        if not purchase_date:
-            return Response(
-                "Missing 'purchase_date' in request body", status=400
-            )
-        if not sale_date:
-            return Response("Missing 'sale_date' in request body", status=400)
-        if number_of_shares is None:
-            return Response(
-                "Missing 'number_of_shares' in request body", status=400
-            )
+        # Validate all required fields
+        validation_error = _validate_stock_holding_fields(data)
+        if validation_error:
+            return validation_error
 
         return delete_stock_holding(
-            account_id, symbol, purchase_date, sale_date, number_of_shares
+            data["account_id"],
+            data["symbol"],
+            data["purchase_date"],
+            data["sale_date"],
+            data["number_of_shares"],
         )
 
     @app.route(f"{BASE_URL}/accounts/return/<int:account_id>", methods=["GET"])
