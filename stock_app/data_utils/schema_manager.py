@@ -1,6 +1,10 @@
 """Database schema management for stock data."""
 
+import logging
+
 from .db_utils import create_db_connection, execute_sql_command
+
+logger = logging.getLogger(__name__)
 
 
 def create_stock_table(table_name: str) -> None:
@@ -117,4 +121,4 @@ def clean_account_tables() -> None:
 
     conn.commit()
     conn.close()
-    print("Accounts and stocks_owned tables cleaned successfully.")
+    logger.info("Accounts and stocks_owned tables cleaned successfully")

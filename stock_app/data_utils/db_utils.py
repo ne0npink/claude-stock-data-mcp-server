@@ -1,8 +1,11 @@
 """Core database utilities for connection, management, and querying."""
 
+import logging
 import os
 import sqlite3
 from pathlib import Path
+
+logger = logging.getLogger(__name__)
 
 DB_PATH = os.environ["DB_PATH"]
 
@@ -43,7 +46,7 @@ def create_empty_sqlite_db(db_path=None) -> bool:
     conn = sqlite3.connect(db_path)
     conn.close()
 
-    print(f"Database created at {db_path}")
+    logger.info("Database created at %s", db_path)
     return True
 
 
@@ -56,7 +59,7 @@ def rm_db(db_path=None) -> None:
     if db_file.exists():
         db_file.unlink()
 
-    print(f"Database at {db_path} removed")
+    logger.info("Database at %s removed", db_path)
 
 
 def execute_query(sql_query, params: tuple = None) -> list[dict]:

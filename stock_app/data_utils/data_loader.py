@@ -1,5 +1,6 @@
 """Orchestrates the loading of stock data from CSV files to database."""
 
+import logging
 import sqlite3
 from pathlib import Path
 
@@ -7,6 +8,8 @@ from .csv_parser import parse_csv_file
 from .db_utils import create_db_connection
 from .file_operations import get_market_csv_paths, unzip_all_files
 from .schema_manager import create_stock_table_indexes
+
+logger = logging.getLogger(__name__)
 
 
 def load_single_csv_to_db(
@@ -52,7 +55,7 @@ def load_all_csvs_to_db(conn: sqlite3.Connection, table_name: str) -> int:
     Note:
         Assumes `unzip_all_files()` has been run first.
     """
-    print("Loading unzipped CSVs into database...")
+    logger.info("Loading unzipped CSVs into database")
     total_rows = 0
 
     # Get all market CSV files
@@ -60,18 +63,18 @@ def load_all_csvs_to_db(conn: sqlite3.Connection, table_name: str) -> int:
 
     # Load each market's CSV files
     for market_name, csv_paths in market_csvs.items():
-        print(f"--- Loading Market: {market_name} ---")
+        logger.info("Loading Market: %s", market_name)
 
         for csv_path in csv_paths:
             rows = load_single_csv_to_db(
                 conn, csv_path, market_name, table_name
             )
             if rows > 0:
-                print(f"  - Loaded {rows} rows from {csv_path.name}")
+                logger.info("Loaded %d rows from %s", rows, csv_path.name)
                 total_rows += rows
 
     conn.commit()
-    print(f"Database load complete. Loaded {total_rows} total rows.")
+    logger.info("Database load complete. Loaded %d total rows", total_rows)
 
     return total_rows
 

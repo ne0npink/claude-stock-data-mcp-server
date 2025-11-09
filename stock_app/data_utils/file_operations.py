@@ -1,8 +1,11 @@
 """File system operations for data loading."""
 
+import logging
 import os
 from pathlib import Path
 from zipfile import ZipFile
+
+logger = logging.getLogger(__name__)
 
 DATA_DIR = os.environ["DATA_DIR"]
 RAW_DATA_DIR = Path(os.environ.get("RAW_DATA_DIR"))
@@ -18,7 +21,7 @@ def unzip_all_files() -> None:
 
     """
     RAW_CSV_DIR.mkdir(parents=True, exist_ok=True)
-    print(f"Unzipping files to {RAW_CSV_DIR}...")
+    logger.info("Unzipping files to %s", RAW_CSV_DIR)
 
     for zip_filepath in RAW_DATA_DIR.glob("*.zip"):
         market_name = zip_filepath.stem.split("_")[0]
@@ -28,7 +31,7 @@ def unzip_all_files() -> None:
         with ZipFile(zip_filepath) as zf:
             zf.extractall(market_dir)
 
-    print("All raw data files successfully unzipped.")
+    logger.info("All raw data files successfully unzipped")
 
 
 def get_market_csv_paths() -> dict[str, list[Path]]:

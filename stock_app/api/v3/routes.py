@@ -2,7 +2,10 @@
 
 from flask import Response, request
 
-from stock_app.route_utils.auth_utils import require_api_key
+from stock_app.route_utils.decorators import (
+    log_request_response_time,
+    require_api_key,
+)
 from stock_app.route_utils.query_utils_v3 import (
     create_account,
     create_stock_holding,
@@ -47,6 +50,7 @@ def register_v3_routes(app) -> None:
 
     @app.route(f"{BASE_URL}/accounts", methods=["GET"])
     @require_api_key
+    @log_request_response_time
     def get_accounts_route() -> tuple[Response, int]:
         """Creates the GET /accounts endpoint.
 
@@ -56,6 +60,7 @@ def register_v3_routes(app) -> None:
 
     @app.route(f"{BASE_URL}/accounts", methods=["POST"])
     @require_api_key
+    @log_request_response_time
     def create_account_route() -> tuple[Response, int]:
         """Creates the POST /accounts endpoint.
 
@@ -72,6 +77,7 @@ def register_v3_routes(app) -> None:
 
     @app.route(f"{BASE_URL}/accounts", methods=["DELETE"])
     @require_api_key
+    @log_request_response_time
     def delete_account_route() -> tuple[Response, int]:
         """Creates the DELETE /accounts endpoint.
 
@@ -88,6 +94,7 @@ def register_v3_routes(app) -> None:
 
     @app.route(f"{BASE_URL}/accounts/<int:account_id>", methods=["GET"])
     @require_api_key
+    @log_request_response_time
     def get_account_details_route(account_id: int) -> tuple[Response, int]:
         """Creates the GET /accounts/<int> endpoint.
 
@@ -97,6 +104,7 @@ def register_v3_routes(app) -> None:
 
     @app.route(f"{BASE_URL}/stocks/<symbol>", methods=["GET"])
     @require_api_key
+    @log_request_response_time
     def get_stock_holdings_route(symbol: str) -> tuple[Response, int]:
         """Creates the GET /stocks/<symbol> endpoint.
 
@@ -106,6 +114,7 @@ def register_v3_routes(app) -> None:
 
     @app.route(f"{BASE_URL}/stocks", methods=["POST"])
     @require_api_key
+    @log_request_response_time
     def create_stock_holding_route() -> tuple[Response, int]:
         """Creates the POST /stocks endpoint.
 
@@ -131,6 +140,7 @@ def register_v3_routes(app) -> None:
 
     @app.route(f"{BASE_URL}/stocks", methods=["DELETE"])
     @require_api_key
+    @log_request_response_time
     def delete_stock_holding_route() -> tuple[Response, int]:
         """Creates the DELETE /stocks endpoint.
 
@@ -156,6 +166,7 @@ def register_v3_routes(app) -> None:
 
     @app.route(f"{BASE_URL}/accounts/return/<int:account_id>", methods=["GET"])
     @require_api_key
+    @log_request_response_time
     def get_account_return_route(account_id: int) -> tuple[Response, int]:
         """Creates the GET /accounts/return/<int> endpoint.
 
