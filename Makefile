@@ -5,7 +5,7 @@ RAW_DATA_DIR?=$(shell pwd)/data/raw_data
 
 
 .PHONY: build notebook interactive flask \
-	db_clean
+	db_create db_load db_rm db_clean db_clean_account db_interactive
 
 COMMON_DOCKER_FLAGS= \
 	-v "$(shell pwd):$(BASE_DIR)" \
@@ -52,6 +52,10 @@ db_rm: build
 db_clean: build
 	docker run $(COMMON_DOCKER_FLAGS) $(IMAGE_NAME) \
 		uv run python /app/src/stock_app/data_utils/db_manage.py db_clean
+
+db_clean_account: build
+	docker run $(COMMON_DOCKER_FLAGS) $(IMAGE_NAME) \
+		uv run python /app/src/stock_app/data_utils/db_manage.py db_clean_account
 
 db_interactive: build
 	docker run -it $(COMMON_DOCKER_FLAGS) $(IMAGE_NAME) \

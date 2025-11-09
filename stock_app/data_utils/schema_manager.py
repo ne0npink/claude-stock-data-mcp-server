@@ -58,3 +58,63 @@ def create_stock_table_indexes(table_name: str) -> None:
 
     conn.commit()
     conn.close()
+
+
+def create_accounts_table() -> None:
+    """Creates the accounts table for user account management.
+
+    Creates an empty accounts table with id and name columns.
+    """
+    conn = create_db_connection()
+
+    create_table_sql = """
+    CREATE TABLE IF NOT EXISTS accounts (
+        id INTEGER PRIMARY KEY,
+        name TEXT NOT NULL
+    );
+    """
+
+    execute_sql_command(conn, create_table_sql)
+    conn.commit()
+    conn.close()
+
+
+def create_stocks_owned_table() -> None:
+    """Creates the stocks_owned table for tracking stock ownership.
+
+    Creates an empty stocks_owned table with account_id, symbol,
+    purchase_date, sale_date, and number_of_shares columns.
+    """
+    conn = create_db_connection()
+
+    create_table_sql = """
+    CREATE TABLE IF NOT EXISTS stocks_owned (
+        account_id INTEGER,
+        symbol TEXT NOT NULL,
+        purchase_date DATE NOT NULL,
+        sale_date DATE NOT NULL,
+        number_of_shares INTEGER NOT NULL
+    );
+    """
+
+    execute_sql_command(conn, create_table_sql)
+    conn.commit()
+    conn.close()
+
+
+def clean_account_tables() -> None:
+    """Delete all rows from accounts and stocks_owned tables.
+
+    Maintains the table structure but removes all data.
+    """
+    conn = create_db_connection()
+
+    # Delete all rows from accounts table
+    execute_sql_command(conn, "DELETE FROM accounts;")
+
+    # Delete all rows from stocks_owned table
+    execute_sql_command(conn, "DELETE FROM stocks_owned;")
+
+    conn.commit()
+    conn.close()
+    print("Accounts and stocks_owned tables cleaned successfully.")
