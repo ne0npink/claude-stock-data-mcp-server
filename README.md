@@ -4,34 +4,77 @@
 Our group will be working on a large software engineering project as a part of the DATA 24100 course. This is an ongoing projct leading up to build up to our final API and backend.
 
 ## Repository Structure
-The `/stock_app` contains all API endpoint and utility functions.
+The `/stock_app` contains all API endpoints and utility functions.
 
-The `/data_utils` directory contains utility scripts and modules that handles data loading and processing. The `/route_utils` directory contains decorators including API authentication capabilities.
+The `/stock_app/api` directory contains three versions of API routes (v1, v2, v3) organized by functionality:
+- **v1**: Basic stock data queries (row count, unique stock counts)
+- **v2**: Advanced stock data queries with date filtering
+- **v3**: Account management and stock portfolio tracking with return calculations
+
+The `/stock_app/data_utils` directory contains utility scripts and modules that handle data loading, database management, and schema operations. The `/stock_app/route_utils` directory contains authentication decorators and query utilities for each API version.
 
 The raw files used in the repository can be all found [here](https://github.com/NickRoss/2025-Data-24100/tree/main/project_data).
 
 ## Environment Variable Requirements
-`DATA_241_API_KEY` has to be set up in the host environment and be included in the header for any request sent to Flask.
-`RAW_DATA_DIR` has to include the path information to the raw data files (.zip files) in the host environment.
+- `DATA_241_API_KEY` must be set in the host environment and included in the header for any request sent to Flask.
+- `RAW_DATA_DIR` must include the path to the raw data files (.zip files) in the host environment.
+- `DB_PATH` specifies the location of the SQLite database (default: `/app/src/data/stock.db` in Docker).
+- `DATA_DIR` specifies the data directory path (default: `/app/src/data` in Docker).
+
+## Database Schema
+The application uses SQLite with three main tables:
+- **stock_data**: Historical stock market data (Symbol, Date, Open, High, Low, Close, Volume, market)
+- **accounts**: User accounts (id, name)
+- **stocks_owned**: Portfolio holdings (account_id, symbol, purchase_date, sale_date, number_of_shares)
 
 ## Branching Strategy
-We will be using the Gitflow branching strategy. The `main` branch will always contain production-ready code. Other branches will be used for development and feature additions. All code will be merged into the `main` branch via pull requests, which will be reviewed by at least one other group member.
+We use the Gitflow branching strategy. The `main` branch always contains production-ready code. Development branches are used for features and bug fixes. All code is merged into `main` via pull requests reviewed by at least one other group member.
 
-## How to run the code
-This repository makes used of Make to automate the building and running of the docker image.
-- To build the docker image, please type in: `make build`
-- To run the docker image in interactive mode, please type in: `make interactive`
-- To run the dokcer image in jupyter notebook mode, please type in: `make notebook`
-- To run the flask app, please type in: `make flask`
+## How to Run the Code
+This repository uses Make to automate building and running the Docker image.
 
-The following are make commands for SQLite databse control.
-- To create a new SQLite database, please type in : `make db_create`
-- To load data from the zipped files into preexisting database, please type in: `make db_load`
-- To remove the database, please type in `make db_rm`
-- To wipe any preexisting database, create new, and load the database, please type in: `make db_clean`
-- To open the database in interactive mode, please type in : `db_interactive`
+### Docker Commands
+- Build the Docker image: `make build`
+- Run in interactive mode: `make interactive`
+- Run Jupyter notebook server: `make notebook`
+- Run the Flask API server: `make flask`
 
-It make take some time to load the database.
+### Database Management Commands
+- Create a new SQLite database with all tables: `make db_create`
+- Load stock data from zip files into the database: `make db_load`
+- Remove the database: `make db_rm`
+- Wipe existing database, create new, and load data: `make db_clean`
+- Clear accounts and stocks_owned tables only: `make db_clean_account`
+- Open database in interactive SQLite mode: `make db_interactive`
+
+**Note**: Loading the database may take several minutes due to the large volume of historical stock data.
+
+## API Endpoints
+
+### Authentication
+All API endpoints require the `DATA-241-API-KEY` header matching the `DATA_241_API_KEY` environment variable.
+
+### v3 API Endpoints (Latest)
+Base URL: `/api/v3`
+
+#### Account Management
+- `GET /accounts` - List all accounts
+- `POST /accounts` - Create new account (body: `{name: str}`)
+- `DELETE /accounts` - Delete account and holdings (body: `{account_id: int}`)
+- `GET /accounts/<int>` - Get account details with stock holdings
+- `GET /accounts/return/<int>` - Calculate nominal return for an account
+
+#### Stock Holdings
+- `GET /stocks/<symbol>` - Get all holdings for a stock symbol across accounts
+- `POST /stocks` - Add stock holding (body: `{account_id, symbol, purchase_date, sale_date, number_of_shares}`)
+- `DELETE /stocks` - Remove stock holding (body: same as POST)
+
+## Code Quality
+The project uses:
+- **Ruff** for linting and formatting
+- **Pre-commit hooks** for automated code quality checks
+- **Type hints** for better code documentation
+- **DRY principles** with helper functions to reduce duplication
 
 ##  Group Members
 | Name | GitHub Handle |

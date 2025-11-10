@@ -1,9 +1,13 @@
-"""Authentication utilities for API key protection"""
+"""Authentication and logging decorators for API protection and monitoring."""
 
+import logging
 import os
+import time
 from functools import wraps
 
 from flask import Response, request
+
+custom_logger = logging.getLogger("flask_app")
 
 
 def require_api_key(f):
@@ -26,5 +30,29 @@ def require_api_key(f):
                 status=401,
                 headers={"Content-type": "text/html"},
             )
+
+    return decorated_function
+
+
+def log_request_response_time(f):
+    """Wrapper to log all requests times."""
+
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        start_time = time.time()
+        custom_logger.info(
+            "Request received: %s %s", request.method, request.path
+        )
+
+        response = f(*args, **kwargs)
+        # Convert to milliseconds
+        execution_time = (time.time() - start_time) * 1000
+        custom_logger.info(
+            "Response: %s - %s - Execution time: %.2fms",
+            response[1],
+            request.path,
+            execution_time,
+        )
+        return response
 
     return decorated_function
