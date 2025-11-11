@@ -48,49 +48,45 @@ def _validate_stock_holding_fields(data: dict) -> tuple[Response, int] | None:
 def register_v3_routes(app) -> None:
     """Registers v3 API routes with the Flask app."""
 
-    @app.route(f"{BASE_URL}/accounts", methods=["GET"])
+    @app.route(f"{BASE_URL}/accounts", methods=["GET", "POST", "DELETE"])
     @require_api_key
     @log_request_response_time
-    def get_accounts_route() -> tuple[Response, int]:
-        """Creates the GET /accounts endpoint.
-
-        Returns a JSON list of all accounts.
+    def accounts_route() -> tuple[Response, int]:
         """
-        return get_all_accounts()
-
-    @app.route(f"{BASE_URL}/accounts", methods=["POST"])
-    @require_api_key
-    @log_request_response_time
-    def create_account_route() -> tuple[Response, int]:
-        """Creates the POST /accounts endpoint.
-
-        Creates a new account with the name provided in request body.
-        Request body should have JSON: {'name': str}
+        Handles the /accounts endpoint for GET, POST, and DELETE requests.
+        GET:
+            - Creates the GET /accounts endpoint.
+            - Returns a JSON list of all accounts.
+        
+        POST:
+            - Creates the POST /accounts endpoint.
+            - Creates a new account with the name provided in request body.
+            - Request body should have JSON: {'name': str}
+        
+        DELETE: 
+            - Creates the DELETE /accounts endpoint.
+            - Deletes an account and all associated stocks.
+            - Request body should have JSON: {'account_id': int}
         """
+        if request.method == "GET":
+            return get_all_accounts()
+
         data = request.get_json()
-        name = data.get("name")
 
-        if not name:
-            return Response("Missing 'name' in request body", status=400)
+        if request.method == "POST":
+            name = data.get("name")
+            if not name:
+                return Response("Missing 'name' in request body", status=400)
+            return create_account(name) 
 
-        return create_account(name)
+        if request.method == "DELETE":
+            account_id = data.get("account_id")
+            if account_id is None:
+                return Response("Missing 'account_id' in request body", status=400)
+            return delete_account(int(account_id))  
 
-    @app.route(f"{BASE_URL}/accounts", methods=["DELETE"])
-    @require_api_key
-    @log_request_response_time
-    def delete_account_route() -> tuple[Response, int]:
-        """Creates the DELETE /accounts endpoint.
-
-        Deletes an account and all associated stocks.
-        Request body should have JSON: {'account_id': int}
-        """
-        data = request.get_json()
-        account_id = data.get("account_id")
-
-        if account_id is None:
-            return Response("Missing 'account_id' in request body", status=400)
-
-        return delete_account(account_id)
+        return Response("Method not allowed", status=405)
+    
 
     @app.route(f"{BASE_URL}/accounts/<int:account_id>", methods=["GET"])
     @require_api_key
@@ -102,7 +98,8 @@ def register_v3_routes(app) -> None:
         """
         return get_account_with_holdings(account_id)
 
-    @app.route(f"{BASE_URL}/stocks/<symbol>", methods=["GET"])
+
+    @app.route(f"{BASE_URL}/stocks/<string:symbol>", methods=["GET"])
     @require_api_key
     @log_request_response_time
     def get_stock_holdings_route(symbol: str) -> tuple[Response, int]:
@@ -112,17 +109,29 @@ def register_v3_routes(app) -> None:
         """
         return get_stock_holdings(symbol)
 
-    @app.route(f"{BASE_URL}/stocks", methods=["POST"])
+
+    @app.route(f"{BASE_URL}/stocks", methods=["POST", "DELETE"])
     @require_api_key
     @log_request_response_time
-    def create_stock_holding_route() -> tuple[Response, int]:
-        """Creates the POST /stocks endpoint.
-
-        Creates a new stock holding for an account.
-        Request body: {'account_id': int, 'symbol': str,
-                       'purchase_date': str, 'sale_date': str,
-                       'number_of_shares': int}
+    def stocks_route() -> tuple[Response, int]:
         """
+        Handles the /stocks endpoint for creating or deleting stock holdings.
+
+        POST:
+            - Creates the POST /stocks endpoint.
+            - Creates a new stock holding for an account.
+            - Request body: {'account_id': int, 'symbol': str,
+                            'purchase_date': str, 'sale_date': str,
+                            'number_of_shares': int}
+
+        DELETE:
+            - Creates the DELETE /stocks endpoint.
+            - Deletes a specific stock holding from an account.
+            - Request body: {'account_id': int, 'symbol': str,
+                            'purchase_date': str, 'sale_date': str,
+                            'number_of_shares': int}
+        """
+
         data = request.get_json()
 
         # Validate all required fields
@@ -130,39 +139,24 @@ def register_v3_routes(app) -> None:
         if validation_error:
             return validation_error
 
-        return create_stock_holding(
-            data["account_id"],
-            data["symbol"],
-            data["purchase_date"],
-            data["sale_date"],
-            data["number_of_shares"],
-        )
+        if request.method == "POST":
+            return create_stock_holding(
+                data["account_id"],
+                data["symbol"],
+                data["purchase_date"],
+                data["sale_date"],
+                data["number_of_shares"],
+            )
 
-    @app.route(f"{BASE_URL}/stocks", methods=["DELETE"])
-    @require_api_key
-    @log_request_response_time
-    def delete_stock_holding_route() -> tuple[Response, int]:
-        """Creates the DELETE /stocks endpoint.
+        if request.method == "DELETE":
+            return delete_stock_holding(
+                data["account_id"],
+                data["symbol"],
+                data["purchase_date"],
+                data["sale_date"],
+                data["number_of_shares"],
+            )
 
-        Deletes a specific stock holding from an account.
-        Request body: {'account_id': int, 'symbol': str,
-                       'purchase_date': str, 'sale_date': str,
-                       'number_of_shares': int}
-        """
-        data = request.get_json()
-
-        # Validate all required fields
-        validation_error = _validate_stock_holding_fields(data)
-        if validation_error:
-            return validation_error
-
-        return delete_stock_holding(
-            data["account_id"],
-            data["symbol"],
-            data["purchase_date"],
-            data["sale_date"],
-            data["number_of_shares"],
-        )
 
     @app.route(f"{BASE_URL}/accounts/return/<int:account_id>", methods=["GET"])
     @require_api_key
