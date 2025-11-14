@@ -2,7 +2,6 @@
 
 import logging
 import sqlite3
-from pathlib import Path
 
 from .csv_parser import parse_csv_file
 from .db_utils import create_db_connection
@@ -10,36 +9,6 @@ from .file_operations import get_market_csv_paths, unzip_all_files
 from .schema_manager import create_stock_table_indexes
 
 logger = logging.getLogger(__name__)
-
-
-def load_single_csv_to_db(
-    conn: sqlite3.Connection, csv_path: Path, market: str, table_name: str
-) -> int:
-    """Loads a single CSV file into the database.
-
-    Args:
-        conn: Active database connection
-        csv_path: Path to the CSV file
-        market: Market name (e.g., 'NYSE', 'NASDAQ')
-        table_name: Name of the target database table
-
-    Returns:
-        Number of rows inserted
-    """
-    # Parse CSV file to get batch of records
-    batch = parse_csv_file(csv_path, market)
-
-    # Insert batch into database
-    insert_sql = f"""
-    INSERT INTO {table_name} (
-        Symbol, Date, Open, High, Low, Close, Volume, market
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-    """
-
-    cursor = conn.cursor()
-    cursor.executemany(insert_sql, batch)
-
-    return cursor.rowcount
 
 
 def load_all_csvs_to_db(conn: sqlite3.Connection, table_name: str) -> int:
@@ -66,12 +35,23 @@ def load_all_csvs_to_db(conn: sqlite3.Connection, table_name: str) -> int:
         logger.info("Loading Market: %s", market_name)
 
         for csv_path in csv_paths:
-            rows = load_single_csv_to_db(
-                conn, csv_path, market_name, table_name
-            )
-            if rows > 0:
-                logger.info("Loaded %d rows from %s", rows, csv_path.name)
-                total_rows += rows
+            batch = parse_csv_file(csv_path, market_name)
+            if not batch:
+                logger.info("No rows parsed from %s", csv_path.name)
+                continue
+
+            insert_sql = f"""
+            INSERT INTO {table_name} (
+                Symbol, Date, Open, High, Low, Close, Volume, market
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """
+
+            cursor = conn.cursor()
+            cursor.executemany(insert_sql, batch)
+
+            rows = len(batch)
+            logger.info("Loaded %d rows from %s", rows, csv_path.name)
+            total_rows += rows
 
     conn.commit()
     logger.info("Database load complete. Loaded %d total rows", total_rows)

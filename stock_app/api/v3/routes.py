@@ -52,18 +52,18 @@ def register_v3_routes(app) -> None:
     @require_api_key
     @log_request_response_time
     def accounts_route() -> tuple[Response, int]:
-        """
-        Handles the /accounts endpoint for GET, POST, and DELETE requests.
+        """Handles the /accounts endpoint for GET, POST, and DELETE requests.
+
         GET:
             - Creates the GET /accounts endpoint.
             - Returns a JSON list of all accounts.
-        
+
         POST:
             - Creates the POST /accounts endpoint.
             - Creates a new account with the name provided in request body.
             - Request body should have JSON: {'name': str}
-        
-        DELETE: 
+
+        DELETE:
             - Creates the DELETE /accounts endpoint.
             - Deletes an account and all associated stocks.
             - Request body should have JSON: {'account_id': int}
@@ -77,16 +77,18 @@ def register_v3_routes(app) -> None:
             name = data.get("name")
             if not name:
                 return Response("Missing 'name' in request body", status=400)
-            return create_account(name) 
+            return create_account(name)
 
         if request.method == "DELETE":
             account_id = data.get("account_id")
             if account_id is None:
-                return Response("Missing 'account_id' in request body", status=400)
-            return delete_account(int(account_id))  
+                return Response(
+                    "Missing 'account_id' in request body",
+                    status=400,
+                )
+            return delete_account(int(account_id))
 
         return Response("Method not allowed", status=405)
-    
 
     @app.route(f"{BASE_URL}/accounts/<int:account_id>", methods=["GET"])
     @require_api_key
@@ -98,7 +100,6 @@ def register_v3_routes(app) -> None:
         """
         return get_account_with_holdings(account_id)
 
-
     @app.route(f"{BASE_URL}/stocks/<string:symbol>", methods=["GET"])
     @require_api_key
     @log_request_response_time
@@ -109,13 +110,11 @@ def register_v3_routes(app) -> None:
         """
         return get_stock_holdings(symbol)
 
-
     @app.route(f"{BASE_URL}/stocks", methods=["POST", "DELETE"])
     @require_api_key
     @log_request_response_time
     def stocks_route() -> tuple[Response, int]:
-        """
-        Handles the /stocks endpoint for creating or deleting stock holdings.
+        """Handles the /stocks endpoint for creating or deleting holdings.
 
         POST:
             - Creates the POST /stocks endpoint.
@@ -131,7 +130,6 @@ def register_v3_routes(app) -> None:
                             'purchase_date': str, 'sale_date': str,
                             'number_of_shares': int}
         """
-
         data = request.get_json()
 
         # Validate all required fields
@@ -156,7 +154,6 @@ def register_v3_routes(app) -> None:
                 data["sale_date"],
                 data["number_of_shares"],
             )
-
 
     @app.route(f"{BASE_URL}/accounts/return/<int:account_id>", methods=["GET"])
     @require_api_key

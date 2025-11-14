@@ -2,7 +2,6 @@
 
 import argparse
 import logging
-import os
 
 from stock_app.data_utils.data_loader import load_stock_data
 from stock_app.data_utils.db_utils import (
@@ -22,8 +21,6 @@ logging.basicConfig(
     format="%(asctime)s | %(levelname)s | %(message)s",
     datefmt="%Y-%m-%d %H:%M:%S",
 )
-
-DATA_DIR = os.environ["DATA_DIR"]
 
 
 if __name__ == "__main__":

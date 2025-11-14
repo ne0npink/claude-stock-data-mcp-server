@@ -17,9 +17,6 @@ The raw files used in the repository can be all found [here](https://github.com/
 
 ## Environment Variable Requirements
 - `DATA_241_API_KEY` must be set in the host environment and included in the header for any request sent to Flask.
-- `RAW_DATA_DIR` must include the path to the raw data files (.zip files) in the host environment.
-- `DB_PATH` specifies the location of the SQLite database (default: `/app/src/data/stock.db` in Docker).
-- `DATA_DIR` specifies the data directory path (default: `/app/src/data` in Docker).
 
 ## Database Schema
 The application uses SQLite with three main tables:

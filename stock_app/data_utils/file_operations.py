@@ -1,15 +1,14 @@
 """File system operations for data loading."""
 
 import logging
-import os
 from pathlib import Path
 from zipfile import ZipFile
 
 logger = logging.getLogger(__name__)
 
-DATA_DIR = os.environ["DATA_DIR"]
-RAW_DATA_DIR = Path(os.environ.get("RAW_DATA_DIR"))
-RAW_CSV_DIR = Path(DATA_DIR) / "raw_csvs"
+DATA_DIR = Path("/app/src/data")
+RAW_DATA_DIR = DATA_DIR / "raw_data"
+RAW_CSV_DIR = DATA_DIR / "raw_csvs"
 
 
 def unzip_all_files() -> None:
