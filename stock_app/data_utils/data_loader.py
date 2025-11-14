@@ -3,6 +3,8 @@
 import logging
 import sqlite3
 
+from stock_app.route_utils.constants import TABLE_NAME
+
 from .csv_parser import parse_csv_file
 from .db_utils import create_db_connection
 from .file_operations import get_market_csv_paths, unzip_all_files
@@ -59,7 +61,7 @@ def load_all_csvs_to_db(conn: sqlite3.Connection, table_name: str) -> int:
     return total_rows
 
 
-def load_stock_data(table_name: str) -> None:
+def load_stock_data(table_name: str = TABLE_NAME) -> None:
     """Complete pipeline for loading stock data.
 
     Unzips files, loads to database, and creates indexes.

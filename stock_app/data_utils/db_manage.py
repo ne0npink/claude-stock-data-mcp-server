@@ -14,6 +14,7 @@ from stock_app.data_utils.schema_manager import (
     create_stock_table,
     create_stocks_owned_table,
 )
+from stock_app.route_utils.constants import TABLE_NAME
 
 # Configure logging
 logging.basicConfig(
@@ -38,23 +39,21 @@ if __name__ == "__main__":
     )
 
     args = parser.parse_args()
-    table_name = "stock_data"
-
     if args.command == "db_create":
         create_empty_sqlite_db()
-        create_stock_table(table_name)
+        create_stock_table(TABLE_NAME)
         create_accounts_table()
         create_stocks_owned_table()
     if args.command == "db_load":
-        load_stock_data(table_name)
+        load_stock_data(TABLE_NAME)
     if args.command == "db_rm":
         rm_db()
     if args.command == "db_clean":
         rm_db()
         create_empty_sqlite_db()
-        create_stock_table(table_name)
+        create_stock_table(TABLE_NAME)
         create_accounts_table()
         create_stocks_owned_table()
-        load_stock_data(table_name)
+        load_stock_data(TABLE_NAME)
     if args.command == "db_clean_account":
         clean_account_tables()

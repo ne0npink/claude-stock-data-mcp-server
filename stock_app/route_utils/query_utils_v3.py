@@ -6,6 +6,7 @@ from stock_app.data_utils.db_utils import (
     create_db_connection,
     execute_query,
 )
+from stock_app.route_utils.constants import TABLE_NAME
 
 
 def _check_account_exists(account_id: int) -> bool:
@@ -34,9 +35,9 @@ def _is_valid_trading_day(symbol: str, date: str) -> bool:
         True if the symbol-date combination exists, False otherwise.
 
     """
-    query = """
+    query = f"""
         SELECT COUNT(*) as count 
-        FROM stock_data 
+        FROM {TABLE_NAME} 
         WHERE Date = ? AND Symbol = ?
     """
     result = execute_query(query, (date, symbol))
@@ -339,7 +340,7 @@ def get_account_return(account_id: int) -> tuple[Response, int]:
         return jsonify({"error": "Account not found"}), 404
 
     # Get all stock holdings for this account with price data
-    holdings_query = """
+    holdings_query = f"""
         SELECT 
             so.symbol,
             so.purchase_date,
@@ -348,10 +349,10 @@ def get_account_return(account_id: int) -> tuple[Response, int]:
             purchase.Open as purchase_price,
             sale.Close as sale_price
         FROM stocks_owned so
-        LEFT JOIN stock_data purchase 
+        LEFT JOIN {TABLE_NAME} purchase 
             ON so.symbol = purchase.Symbol 
             AND so.purchase_date = purchase.Date
-        LEFT JOIN stock_data sale 
+        LEFT JOIN {TABLE_NAME} sale 
             ON so.symbol = sale.Symbol 
             AND so.sale_date = sale.Date
         WHERE so.account_id = ?
