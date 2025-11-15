@@ -1,4 +1,4 @@
-IMAGE_NAME=data241
+IMAGE_NAME=data241_group4
 BASE_DIR=/app/src
 DB_PATH=/app/src/data/stock.db
 RAW_DATA_DIR?=$(shell pwd)/data/raw_data
@@ -11,10 +11,7 @@ COMMON_DOCKER_FLAGS= \
 	-v "$(shell pwd):$(BASE_DIR)" \
 	-v "$(RAW_DATA_DIR):$(BASE_DIR)/data/raw_data" \
 	-e DB_PATH=$(DB_PATH) \
-	-e DATA_DIR=/app/src/data \
-	-e RAW_DATA_DIR="$(BASE_DIR)/data/raw_data" \
-	-e DATA_241_API_KEY \
-	-e PYTHONPATH=/app/src
+	-e DATA_241_API_KEY
 
 build:
 	docker build . -t $(IMAGE_NAME)
@@ -35,27 +32,27 @@ flask: build
 	docker run -p 4000:5000 \
 	$(COMMON_DOCKER_FLAGS) \
 	$(IMAGE_NAME) \
-	uv run python /app/src/app.py 
+	sh -c "cd /app/src && uv run python app.py"
 
 db_create: build
 	docker run $(COMMON_DOCKER_FLAGS) $(IMAGE_NAME) \
-		uv run python /app/src/stock_app/data_utils/db_manage.py db_create
+		sh -c "cd /app/src && uv run python -m stock_app.data_utils.db_manage db_create"
 
 db_load: build
 	docker run $(COMMON_DOCKER_FLAGS) $(IMAGE_NAME) \
-		uv run python /app/src/stock_app/data_utils/db_manage.py db_load
+		sh -c "cd /app/src && uv run python -m stock_app.data_utils.db_manage db_load"
 
 db_rm: build
 	docker run $(COMMON_DOCKER_FLAGS) $(IMAGE_NAME) \
-		uv run python /app/src/stock_app/data_utils/db_manage.py db_rm
+		sh -c "cd /app/src && uv run python -m stock_app.data_utils.db_manage db_rm"
 
 db_clean: build
 	docker run $(COMMON_DOCKER_FLAGS) $(IMAGE_NAME) \
-		uv run python /app/src/stock_app/data_utils/db_manage.py db_clean
+		sh -c "cd /app/src && uv run python -m stock_app.data_utils.db_manage db_clean"
 
 db_clean_account: build
 	docker run $(COMMON_DOCKER_FLAGS) $(IMAGE_NAME) \
-		uv run python /app/src/stock_app/data_utils/db_manage.py db_clean_account
+		sh -c "cd /app/src && uv run python -m stock_app.data_utils.db_manage db_clean_account"
 
 db_interactive: build
 	docker run -it $(COMMON_DOCKER_FLAGS) $(IMAGE_NAME) \

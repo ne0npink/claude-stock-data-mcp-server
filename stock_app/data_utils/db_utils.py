@@ -7,7 +7,7 @@ from pathlib import Path
 
 logger = logging.getLogger(__name__)
 
-DB_PATH = os.environ["DB_PATH"]
+DB_PATH = os.getenv("DB_PATH")
 
 
 def create_db_connection(db_path=None) -> sqlite3.Connection:
@@ -18,7 +18,8 @@ def create_db_connection(db_path=None) -> sqlite3.Connection:
     if not db_path:
         db_path = DB_PATH
 
-    if not Path(db_path).exists():
+    db_path = Path(db_path)
+    if not db_path.exists():
         raise FileExistsError(f"Database does not exist at: {db_path}")
 
     conn = sqlite3.connect(db_path)
@@ -43,7 +44,7 @@ def create_empty_sqlite_db(db_path=None) -> bool:
         raise FileExistsError(f"Database already exists at {db_path}")
 
     db_file.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(db_path)
+    conn = sqlite3.connect(db_file)
     conn.close()
 
     logger.info("Database created at %s", db_path)
@@ -59,7 +60,7 @@ def rm_db(db_path=None) -> None:
     if db_file.exists():
         db_file.unlink()
 
-    logger.info("Database at %s removed", db_path)
+    logger.info("Database at %s removed", db_file)
 
 
 def execute_query(sql_query, params: tuple = None) -> list[dict]:
