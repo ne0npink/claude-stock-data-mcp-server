@@ -5,7 +5,8 @@ RAW_DATA_DIR?=$(shell pwd)/data/raw_data
 
 
 .PHONY: build notebook interactive flask \
-	db_create db_load db_rm db_clean db_clean_account db_interactive
+	db_create db_load db_rm db_clean db_clean_account db_interactive \
+	autodoc
 
 COMMON_DOCKER_FLAGS= \
 	-v "$(shell pwd):$(BASE_DIR)" \
@@ -32,28 +33,34 @@ flask: build
 	docker run -p 4000:5000 \
 	$(COMMON_DOCKER_FLAGS) \
 	$(IMAGE_NAME) \
-	sh -c "cd /app/src && uv run python app.py"
+	uv run python app.py"
 
 db_create: build
 	docker run $(COMMON_DOCKER_FLAGS) $(IMAGE_NAME) \
-		sh -c "cd /app/src && uv run python -m stock_app.data_utils.db_manage db_create"
+		uv run python -m stock_app.data_utils.db_manage db_create
 
 db_load: build
 	docker run $(COMMON_DOCKER_FLAGS) $(IMAGE_NAME) \
-		sh -c "cd /app/src && uv run python -m stock_app.data_utils.db_manage db_load"
+		uv run python -m stock_app.data_utils.db_manage db_load
 
 db_rm: build
 	docker run $(COMMON_DOCKER_FLAGS) $(IMAGE_NAME) \
-		sh -c "cd /app/src && uv run python -m stock_app.data_utils.db_manage db_rm"
+		uv run python -m stock_app.data_utils.db_manage db_rm
 
 db_clean: build
 	docker run $(COMMON_DOCKER_FLAGS) $(IMAGE_NAME) \
-		sh -c "cd /app/src && uv run python -m stock_app.data_utils.db_manage db_clean"
+		uv run python -m stock_app.data_utils.db_manage db_clean
 
 db_clean_account: build
 	docker run $(COMMON_DOCKER_FLAGS) $(IMAGE_NAME) \
-		sh -c "cd /app/src && uv run python -m stock_app.data_utils.db_manage db_clean_account"
+		uv run python -m stock_app.data_utils.db_manage db_clean_account
 
 db_interactive: build
 	docker run -it $(COMMON_DOCKER_FLAGS) $(IMAGE_NAME) \
 	sqlite3 -column -header $(DB_PATH)
+
+autodoc: build
+	docker run -it -p 4040:4040 \
+	$(COMMON_DOCKER_FLAGS) \
+	$(IMAGE_NAME) \
+	uv run mkdocs serve --dev-addr 0.0.0.0:4040 -f /app/src/api-docs/mkdocs.yml
