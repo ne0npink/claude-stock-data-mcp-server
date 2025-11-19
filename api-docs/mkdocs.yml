@@ -3,7 +3,6 @@ nav:
   - Home: index.md
   - About: about.md
   - Docs: api_docs.md
-theme: terminal
 
 docs_dir: docs
 

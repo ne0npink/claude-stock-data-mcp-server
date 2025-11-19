@@ -275,7 +275,7 @@ def delete_stock_holding(
 
     Returns:
         JSON response with HTTP status code.
-        Returns 204 with empty JSON object if sucessful.
+        Returns 204 with empty JSON object if successful.
         Returns 404 if no matching holding found.
 
     """
