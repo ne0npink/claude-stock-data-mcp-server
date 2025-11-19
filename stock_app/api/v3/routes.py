@@ -20,7 +20,7 @@ from stock_app.route_utils.query_utils_v3 import (
 BASE_URL = "/api/v3"
 
 
-def _validate_stock_holding_fields(data: dict) -> tuple[Response, int] | None:
+def validate_stock_holding_fields(data: dict) -> tuple[Response, int] | None:
     """Validates required fields for stock holding operations.
 
     Args:
@@ -133,7 +133,7 @@ def register_v3_routes(app) -> None:
         data = request.get_json()
 
         # Validate all required fields
-        validation_error = _validate_stock_holding_fields(data)
+        validation_error = validate_stock_holding_fields(data)
         if validation_error:
             return validation_error
 

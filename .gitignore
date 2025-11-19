@@ -5,3 +5,4 @@ uv.lock
 /data/raw_data
 /data/raw_csvs
 .DS_Store
+/api-docs/site

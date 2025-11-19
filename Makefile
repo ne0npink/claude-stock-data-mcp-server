@@ -33,7 +33,7 @@ flask: build
 	docker run -p 4000:5000 \
 	$(COMMON_DOCKER_FLAGS) \
 	$(IMAGE_NAME) \
-	uv run python app.py"
+	uv run python flask_app.py"
 
 db_create: build
 	docker run $(COMMON_DOCKER_FLAGS) $(IMAGE_NAME) \
@@ -59,7 +59,7 @@ db_interactive: build
 	docker run -it $(COMMON_DOCKER_FLAGS) $(IMAGE_NAME) \
 	sqlite3 -column -header $(DB_PATH)
 
-autodoc: build
+autodocs: build
 	docker run -it -p 4040:4040 \
 	$(COMMON_DOCKER_FLAGS) \
 	$(IMAGE_NAME) \
