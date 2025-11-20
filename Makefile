@@ -6,7 +6,7 @@ RAW_DATA_DIR?=$(shell pwd)/data/raw_data
 
 .PHONY: build notebook interactive flask \
 	db_create db_load db_rm db_clean db_clean_account db_interactive \
-	autodoc
+	autodoc tests
 
 COMMON_DOCKER_FLAGS= \
 	-v "$(shell pwd):$(BASE_DIR)" \
@@ -65,6 +65,6 @@ autodocs: build
 	$(IMAGE_NAME) \
 	uv run mkdocs serve --dev-addr 0.0.0.0:4040 -f /app/src/api-docs/mkdocs.yml
 
-test:
+tests:
 	docker run $(COMMON_DOCKER_FLAGS) $(IMAGE_NAME) \
 		uv run pytest --cov=stock_app /app/src/test/test.py --cov-report=term-missing -v

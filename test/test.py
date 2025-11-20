@@ -4,7 +4,8 @@ import sys
 from pathlib import Path
 
 import pytest
-from jsonschema import validate
+
+# from jsonschema import validate
 
 # Add the src directory to the Python path so we can import the app
 sys.path.append(str(Path(__file__).parent.parent.resolve()))
@@ -41,6 +42,52 @@ def test_app_is_testing(app):
     assert app.config["TESTING"]
 
 
+def test_0_v1_row_count(client):
+    """Test the /api/v1/row_count endpoint."""
+    HTTP_OK = 200
+
+    response = client.get("/api/v1/row_count")
+    # Assert response is JSON
+    assert response.status_code == HTTP_OK
+    assert response.content_type == "application/json"
+
+    # Assert we can parse the response as JSON
+    json_data = response.get_json()
+    assert "row_count" in json_data
+    assert isinstance(json_data["row_count"], int)
+
+
+def test_1_v1_unique_nyse_stock_count(client):
+    """Test the /api/v1/unique_nyse_stock_count endpoint."""
+    HTTP_OK = 200
+
+    response = client.get("/api/v1/unique_nyse_stock_count")
+    # Assert response is JSON
+    assert response.status_code == HTTP_OK
+    assert response.content_type == "application/json"
+
+    # Assert we can parse the response as JSON
+    json_data = response.get_json()
+    assert "unique_nyse_stock_count" in json_data
+    assert isinstance(json_data["unique_nyse_stock_count"], int)
+
+
+def test_2_v1_unique_nasdaq_stock_count(client):
+    """Test the /api/v1/unique_nasdaq_stock_count endpoint."""
+    HTTP_OK = 200
+
+    response = client.get("/api/v1/unique_nasdaq_stock_count")
+    # Assert response is JSON
+    assert response.status_code == HTTP_OK
+    assert response.content_type == "application/json"
+
+    # Assert we can parse the response as JSON
+    json_data = response.get_json()
+    assert "unique_nasdaq_stock_count" in json_data
+    assert isinstance(json_data["unique_nasdaq_stock_count"], int)
+
+
+'''
 def test_player_response(client):
     """Test the /api/players endpoint."""
     HTTP_OK = 200
@@ -70,3 +117,17 @@ def test_player_response(client):
     # Assert we can parse the response as JSON
     json_data = response.get_json()
     validate(instance=json_data, schema=schema)
+
+
+
+@pytest.mark.order(1)
+def test_12_create_account(client):
+    # Test code here
+    pass
+
+
+@pytest.mark.order(1)
+def test_13_add_stock(client):
+    # Test code here
+    pass
+'''

@@ -6,3 +6,4 @@ uv.lock
 /data/raw_csvs
 .DS_Store
 /api-docs/site
+.coverage
