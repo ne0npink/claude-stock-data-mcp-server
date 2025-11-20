@@ -1,6 +1,6 @@
 # Basic docker image designated by the course
 FROM astral/uv:python3.12-bookworm
-WORKDIR /app
+WORKDIR /app/src
 
 # Copy dependency files
 COPY pyproject.toml .

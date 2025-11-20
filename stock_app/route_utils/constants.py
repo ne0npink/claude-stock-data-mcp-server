@@ -1,3 +1,3 @@
 """Shared constants for route utilities."""
 
-TABLE_NAME = "stock_data"
+TABLE_NAME = "stocks"

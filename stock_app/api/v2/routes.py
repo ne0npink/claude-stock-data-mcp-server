@@ -1,4 +1,4 @@
-"""v2 APIs"""
+"""v2 APIs for advanced stock data queries."""
 
 from flask import Flask, Response
 

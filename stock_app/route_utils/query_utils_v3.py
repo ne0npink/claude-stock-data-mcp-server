@@ -9,7 +9,7 @@ from stock_app.data_utils.db_utils import (
 from stock_app.route_utils.constants import TABLE_NAME
 
 
-def _check_account_exists(account_id: int) -> bool:
+def check_account_exists(account_id: int) -> bool:
     """Checks if an account exists in the database.
 
     Args:
@@ -24,7 +24,7 @@ def _check_account_exists(account_id: int) -> bool:
     return bool(result)
 
 
-def _is_valid_trading_day(symbol: str, date: str) -> bool:
+def is_valid_trading_day(symbol: str, date: str) -> bool:
     """Checks if a symbol-date combination exists in stock_data.
 
     Args:
@@ -112,7 +112,7 @@ def delete_account(account_id: int) -> tuple[Response, int]:
 
     """
     # Check if account exists
-    if not _check_account_exists(account_id):
+    if not check_account_exists(account_id):
         return jsonify({"error": "Account not found"}), 404
 
     # Delete account and associated stocks
@@ -214,25 +214,25 @@ def create_stock_holding(
         number_of_shares: Number of shares
 
     Returns:
-        Empty response with HTTP status code.
-        Returns 201 if stock holding created successfully.
+        JSON response with HTTP status code.
+        Returns 201 with empty JSON object if successful.
         Returns 400 if purchase_date or sale_date is not a valid trading day.
         Returns 404 if account does not exist.
 
     """
     # Check if account exists
-    if not _check_account_exists(account_id):
+    if not check_account_exists(account_id):
         return jsonify({"error": "Account not found"}), 404
 
     # Check if purchase_date is a valid trading day
-    if not _is_valid_trading_day(symbol, purchase_date):
+    if not is_valid_trading_day(symbol, purchase_date):
         return (
             jsonify({"error": "Invalid purchase_date: not a trading day"}),
             400,
         )
 
     # Check if sale_date is a valid trading day
-    if not _is_valid_trading_day(symbol, sale_date):
+    if not is_valid_trading_day(symbol, sale_date):
         return (
             jsonify({"error": "Invalid sale_date: not a trading day"}),
             400,
@@ -274,8 +274,8 @@ def delete_stock_holding(
         number_of_shares: Number of shares
 
     Returns:
-        Empty response with HTTP status code.
-        Returns 204 if stock holding deleted successfully.
+        JSON response with HTTP status code.
+        Returns 204 with empty JSON object if successful.
         Returns 404 if no matching holding found.
 
     """
@@ -336,7 +336,7 @@ def get_account_return(account_id: int) -> tuple[Response, int]:
 
     """
     # Check if account exists
-    if not _check_account_exists(account_id):
+    if not check_account_exists(account_id):
         return jsonify({"error": "Account not found"}), 404
 
     # Get all stock holdings for this account with price data

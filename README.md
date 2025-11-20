@@ -20,7 +20,7 @@ The raw files used in the repository can be all found [here](https://github.com/
 
 ## Database Schema
 The application uses SQLite with three main tables:
-- **stock_data**: Historical stock market data (Symbol, Date, Open, High, Low, Close, Volume, market)
+- **stocks**: Historical stock market data (Symbol, Date, Open, High, Low, Close, Volume, market)
 - **accounts**: User accounts (id, name)
 - **stocks_owned**: Portfolio holdings (account_id, symbol, purchase_date, sale_date, number_of_shares)
 

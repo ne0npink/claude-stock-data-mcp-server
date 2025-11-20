@@ -1,4 +1,4 @@
-"""v1 APIs"""
+"""v1 APIs for basic stock data queries."""
 
 from flask import Response
 
