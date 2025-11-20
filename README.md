@@ -1,7 +1,7 @@
 # DATA 24100 - Group 4 Project
 
 ## Project Goal
-Our group will be working on a large software engineering project as a part of the DATA 24100 course. This is an ongoing projct leading up to build up to our final API and backend.
+Our group will be working on a large software engineering project as a part of the DATA 24100 course. This is an ongoing project leading up to build up to our final API and backend.
 
 ## Repository Structure
 The `/stock_app` contains all API endpoints and utility functions.
@@ -35,6 +35,8 @@ This repository uses Make to automate building and running the Docker image.
 - Run in interactive mode: `make interactive`
 - Run Jupyter notebook server: `make notebook`
 - Run the Flask API server: `make flask`
+- Run tests with coverage: `make tests`
+- Run API documentation server: `make autodocs`
 
 ### Database Management Commands
 - Create a new SQLite database with all tables: `make db_create`
@@ -45,6 +47,16 @@ This repository uses Make to automate building and running the Docker image.
 - Open database in interactive SQLite mode: `make db_interactive`
 
 **Note**: Loading the database may take several minutes due to the large volume of historical stock data.
+
+## Testing
+The project uses pytest for testing. Tests are located in the `/test` directory and cover all API endpoints across v1, v2, and v3.
+
+### Running Tests
+- Run all tests with coverage: `make tests`
+- Ensure `DATA_241_API_KEY` environment variable is set before running tests
+- Tests require the database to be created and loaded with stock data
+
+**Note**: The `make tests` command runs pytest inside Docker with coverage reporting. All API endpoint tests require a valid API key to be set in the environment.
 
 ## API Endpoints
 
@@ -77,6 +89,6 @@ The project uses:
 | Name | GitHub Handle |
 | :--- | :--- |
 | Minjae Joh | @mjayjoh |
-| Nicholas | @ne0npink |
 | Saahil Chaddha | @schaddha05 |
 | Ari Goldberg | @Arigoldberg8 |
+| Nicholas Emerton| @ne0npink |

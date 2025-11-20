@@ -2,6 +2,7 @@
 
 import logging
 import sqlite3
+import time
 
 from stock_app.route_utils.constants import TABLE_NAME
 
@@ -37,6 +38,7 @@ def load_all_csvs_to_db(conn: sqlite3.Connection, table_name: str) -> int:
         logger.info("Loading Market: %s", market_name)
 
         for csv_path in csv_paths:
+            file_start_time = time.time()
             batch = parse_csv_file(csv_path, market_name)
             if not batch:
                 logger.info("No rows parsed from %s", csv_path.name)
@@ -52,7 +54,15 @@ def load_all_csvs_to_db(conn: sqlite3.Connection, table_name: str) -> int:
             cursor.executemany(insert_sql, batch)
 
             rows = len(batch)
-            logger.info("Loaded %d rows from %s", rows, csv_path.name)
+            execution_time = (
+                time.time() - file_start_time
+            ) * 1000  # Convert to milliseconds
+            logger.debug(
+                "Loaded %d rows from %s - Execution time: %.2fms",
+                rows,
+                csv_path.name,
+                execution_time,
+            )
             total_rows += rows
 
     conn.commit()
