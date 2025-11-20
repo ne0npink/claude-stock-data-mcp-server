@@ -1,9 +1,11 @@
 """Tests for the Flask application."""
 
+import os
 import sys
 from pathlib import Path
 
 import pytest
+from jsonschema import validate
 
 # Add the src directory to the Python path so we can import the app
 sys.path.append(str(Path(__file__).parent.parent.resolve()))
@@ -30,6 +32,12 @@ def client(app):
     return app.test_client()
 
 
+@pytest.fixture
+def api_key():
+    """Returns the API key from the environment"""
+    return os.environ.get("DATA_241_API_KEY")
+
+
 def test_app_exists(app):
     """Test that the app exists."""
     assert app is not None
@@ -40,10 +48,9 @@ def test_app_is_testing(app):
     assert app.config["TESTING"]
 
 
-def test_0_v1_row_count(client):
+def test_0_v1_row_count(client, api_key):
     """Test the /api/v1/row_count endpoint."""
     HTTP_OK = 200
-    """
     schema = {
         "type": "object",
         "properties": {
@@ -51,185 +58,256 @@ def test_0_v1_row_count(client):
         },
         "required": ["row_count"],
     }
-    """
-
-    response = client.get("/api/v1/row_count")
-    # Assert response is JSON
+    headers = {"DATA_241_API_KEY": api_key}
+    response = client.get("/api/v1/row_count", headers=headers)
     assert response.status_code == HTTP_OK
     assert response.content_type == "application/json"
-
-    # Assert we can parse the response as JSON
-    json_data = response.get_json()
-    assert "row_count" in json_data
-    assert isinstance(json_data["row_count"], int)
-
-
-def test_1_v1_unique_nyse_stock_count(client):
-    """Test the /api/v1/unique_nyse_stock_count endpoint."""
-    HTTP_OK = 200
-
-    response = client.get("/api/v1/unique_nyse_stock_count")
-    # Assert response is JSON
-    assert response.status_code == HTTP_OK
-    assert response.content_type == "application/json"
-
-    # Assert we can parse the response as JSON
-    json_data = response.get_json()
-    assert "unique_nyse_stock_count" in json_data
-    assert isinstance(json_data["unique_nyse_stock_count"], int)
-
-
-def test_2_v1_unique_nasdaq_stock_count(client):
-    """Test the /api/v1/unique_nasdaq_stock_count endpoint."""
-    HTTP_OK = 200
-
-    response = client.get("/api/v1/unique_nasdaq_stock_count")
-    # Assert response is JSON
-    assert response.status_code == HTTP_OK
-    assert response.content_type == "application/json"
-
-    # Assert we can parse the response as JSON
-    json_data = response.get_json()
-    assert "unique_nasdaq_stock_count" in json_data
-    assert isinstance(json_data["unique_nasdaq_stock_count"], int)
-
-
-def test_3_v2_get_row_count_by_year(client):
-    """Test the /api/v2/stock_summary endpoint."""
-    HTTP_OK = 200
-
-    response = client.get("/api/v2/stock_summary")
-    # Assert response is JSON
-    assert response.status_code == HTTP_OK
-    assert response.content_type == "application/json"
-
-    # Assert we can parse the response as JSON
-    json_data = response.get_json()
-    assert "stock_summary" in json_data
-    assert isinstance(json_data["stock_summary"], list)
-
-
-def test_4_v2_get_open_prices(client):
-    """Test the /api/v2/open/<symbol> endpoint."""
-    HTTP_OK = 200
-    test_symbol = "AAPL"
-
-    response = client.get(f"/api/v2/open/{test_symbol}")
-    # Assert response is JSON
-    assert response.status_code == HTTP_OK
-    assert response.content_type == "application/json"
-
-    # Assert we can parse the response as JSON
-    json_data = response.get_json()
-    assert "open_prices" in json_data
-    assert isinstance(json_data["open_prices"], list)
-
-
-def test_5_v2_get_close_prices(client):
-    """Test the /api/v2/close/<symbol> endpoint."""
-    HTTP_OK = 200
-    test_symbol = "AAPL"
-
-    response = client.get(f"/api/v2/close/{test_symbol}")
-    # Assert response is JSON
-    assert response.status_code == HTTP_OK
-    assert response.content_type == "application/json"
-
-    # Assert we can parse the response as JSON
-    json_data = response.get_json()
-    assert "close_prices" in json_data
-    assert isinstance(json_data["close_prices"], list)
-
-
-def test_6_v2_get_high_prices(client):
-    """Test the /api/v2/high/<symbol> endpoint."""
-    HTTP_OK = 200
-    test_symbol = "AAPL"
-
-    response = client.get(f"/api/v2/high/{test_symbol}")
-    # Assert response is JSON
-    assert response.status_code == HTTP_OK
-    assert response.content_type == "application/json"
-
-    # Assert we can parse the response as JSON
-    json_data = response.get_json()
-    assert "high_prices" in json_data
-    assert isinstance(json_data["high_prices"], list)
-
-
-def test_7_v2_get_low_prices(client):
-    """Test the /api/v2/low/<symbol> endpoint."""
-    HTTP_OK = 200
-    test_symbol = "AAPL"
-
-    response = client.get(f"/api/v2/low/{test_symbol}")
-    # Assert response is JSON
-    assert response.status_code == HTTP_OK
-    assert response.content_type == "application/json"
-
-    # Assert we can parse the response as JSON
-    json_data = response.get_json()
-    assert "low_prices" in json_data
-    assert isinstance(json_data["low_prices"], list)
-
-
-def test_8_v2_get_high_low_prices(client):
-    """Test the /api/v2/high_low/<symbol> endpoint."""
-    HTTP_OK = 200
-    test_symbol = "AAPL"
-
-    response = client.get(f"/api/v2/high_low/{test_symbol}")
-    # Assert response is JSON
-    assert response.status_code == HTTP_OK
-    assert response.content_type == "application/json"
-
-    # Assert we can parse the response as JSON
-    json_data = response.get_json()
-    assert "high_low_prices" in json_data
-    assert isinstance(json_data["high_low_prices"], list)
-
-
-'''
-def test_player_response(client):
-    """Test the /api/players endpoint."""
-    HTTP_OK = 200
-
-    schema = {
-        "type": "object",
-        "properties": {
-            "players": {
-                "type": "array",
-                "items": {
-                    "type": "object",
-                    "properties": {
-                        "id": {"type": "number"},
-                        "player_name": {"type": "string"},
-                    },
-                    "required": ["id", "player_name"],
-                },
-            }
-        },
-        "required": ["players"],
-    }
-    response = client.get("/api/players")
-    # Assert response is JSON
-    assert response.status_code == HTTP_OK
-    assert response.content_type == "application/json"
-
-    # Assert we can parse the response as JSON
     json_data = response.get_json()
     validate(instance=json_data, schema=schema)
 
 
+def test_1_v1_unique_nyse_stock_count(client, api_key):
+    """Test the /api/v1/unique_nyse_stock_count endpoint."""
+    HTTP_OK = 200
+    schema = {
+        "type": "object",
+        "properties": {
+            "unique_nyse_stock_count": {"type": "integer"},
+        },
+        "required": ["unique_nyse_stock_count"],
+    }
+    headers = {"DATA_241_API_KEY": api_key}
+    response = client.get("/api/v1/unique_nyse_stock_count", headers=headers)
+    assert response.status_code == HTTP_OK
+    assert response.content_type == "application/json"
+    json_data = response.get_json()
+    validate(instance=json_data, schema=schema)
 
-@pytest.mark.order(1)
-def test_12_create_account(client):
-    # Test code here
-    pass
+
+def test_2_v1_unique_nasdaq_stock_count(client, api_key):
+    """Test the /api/v1/unique_nasdaq_stock_count endpoint."""
+    HTTP_OK = 200
+    schema = {
+        "type": "object",
+        "properties": {
+            "unique_nasdaq_stock_count": {"type": "integer"},
+        },
+        "required": ["unique_nasdaq_stock_count"],
+    }
+    headers = {"DATA_241_API_KEY": api_key}
+    response = client.get("/api/v1/unique_nasdaq_stock_count", headers=headers)
+    assert response.status_code == HTTP_OK
+    assert response.content_type == "application/json"
+    json_data = response.get_json()
+    validate(instance=json_data, schema=schema)
 
 
-@pytest.mark.order(1)
-def test_13_add_stock(client):
-    # Test code here
-    pass
-'''
+def test_3_v2_get_row_count_by_year(client, api_key, year_to_test=2018):
+    """Test the /api/v2/<year> endpoint."""
+    HTTP_OK = 200
+    schema = {
+        "type": "object",
+        "properties": {
+            "year": {"type": "integer"},
+            "count": {"type": "integer"},
+        },
+        "required": ["year", "count"],
+    }
+    headers = {"DATA_241_API_KEY": api_key}
+    response = client.get(f"/api/v2/{year_to_test}", headers=headers)
+    assert response.status_code == HTTP_OK
+    assert response.content_type == "application/json"
+    json_data = response.get_json()
+    validate(instance=json_data, schema=schema)
+
+
+def test_4_v2_get_open_prices(client, api_key, symbol_to_test="AAPL"):
+    """Test the /api/v2/open/<symbol> endpoint."""
+    HTTP_OK = 200
+    schema = {
+        "type": "object",
+        "properties": {
+            "symbol": {"type": "string"},
+            "price_info": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "date": {"type": "string", "format": "date"},
+                        "open": {"type": "number"},
+                    },
+                    "required": ["date", "open"],
+                },
+            },
+        },
+        "required": ["symbol", "price_info"],
+    }
+    headers = {"DATA_241_API_KEY": api_key}
+    response = client.get(f"/api/v2/open/{symbol_to_test}", headers=headers)
+    assert response.status_code == HTTP_OK
+    assert response.content_type == "application/json"
+    json_data = response.get_json()
+    validate(instance=json_data, schema=schema)
+
+
+def test_5_v2_get_close_prices(client, api_key, symbol_to_test="AAPL"):
+    """Test the /api/v2/close/<symbol> endpoint."""
+    HTTP_OK = 200
+    schema = {
+        "type": "object",
+        "properties": {
+            "symbol": {"type": "string"},
+            "price_info": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "date": {"type": "string", "format": "date"},
+                        "close": {"type": "number"},
+                    },
+                    "required": ["date", "close"],
+                },
+            },
+        },
+        "required": ["symbol", "price_info"],
+    }
+    headers = {"DATA_241_API_KEY": api_key}
+    response = client.get(f"/api/v2/close/{symbol_to_test}", headers=headers)
+    assert response.status_code == HTTP_OK
+    assert response.content_type == "application/json"
+    json_data = response.get_json()
+    validate(instance=json_data, schema=schema)
+
+
+def test_6_v2_get_high_prices(client, api_key, symbol_to_test="AAPL"):
+    """Test the /api/v2/high/<symbol> endpoint."""
+    HTTP_OK = 200
+    schema = {
+        "type": "object",
+        "properties": {
+            "symbol": {"type": "string"},
+            "price_info": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "date": {"type": "string", "format": "date"},
+                        "high": {"type": "number"},
+                    },
+                    "required": ["date", "high"],
+                },
+            },
+        },
+        "required": ["symbol", "price_info"],
+    }
+    headers = {"DATA_241_API_KEY": api_key}
+    response = client.get(f"/api/v2/high/{symbol_to_test}", headers=headers)
+    assert response.status_code == HTTP_OK
+    assert response.content_type == "application/json"
+    json_data = response.get_json()
+    validate(instance=json_data, schema=schema)
+
+
+def test_7_v2_get_low_prices(client, api_key, symbol_to_test="AAPL"):
+    """Test the /api/v2/low/<symbol> endpoint."""
+    HTTP_OK = 200
+    schema = {
+        "type": "object",
+        "properties": {
+            "symbol": {"type": "string"},
+            "price_info": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "date": {"type": "string", "format": "date"},
+                        "low": {"type": "number"},
+                    },
+                    "required": ["date", "low"],
+                },
+            },
+        },
+        "required": ["symbol", "price_info"],
+    }
+    headers = {"DATA_241_API_KEY": api_key}
+    response = client.get(f"/api/v2/low/{symbol_to_test}", headers=headers)
+    assert response.status_code == HTTP_OK
+    assert response.content_type == "application/json"
+    json_data = response.get_json()
+    validate(instance=json_data, schema=schema)
+
+
+def test_8_v2_get_high_low_prices(client, api_key, symbol_to_test="AAPL"):
+    """Test the /api/v2/high_low/<symbol> endpoint."""
+    HTTP_OK = 200
+    schema = {
+        "type": "object",
+        "properties": {
+            "symbol": {"type": "string"},
+            "price_info": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "date": {"type": "string", "format": "date"},
+                        "high_low": {"type": "number"},
+                    },
+                    "required": ["date", "high_low"],
+                },
+            },
+        },
+        "required": ["symbol", "price_info"],
+    }
+    headers = {"DATA_241_API_KEY": api_key}
+    response = client.get(
+        f"/api/v2/high_low/{symbol_to_test}", headers=headers
+    )
+    assert response.status_code == HTTP_OK
+    assert response.content_type == "application/json"
+    json_data = response.get_json()
+    validate(instance=json_data, schema=schema)
+
+
+def test_9_v1_v2_missing_api_key(client):
+    """Test requests with no API key to v1 and v2 endpoints."""
+    HTTP_UNAUTHORIZED = 401
+    response_v1 = client.get("/api/v1/row_count")
+    response_v2 = client.get("/api/v2/2018")
+    for response in (response_v1, response_v2):
+        assert response.status_code == HTTP_UNAUTHORIZED
+        assert response.content_type == "text/html"
+        response_text = response.get_data(as_text=True)
+        assert "API Key is missing or invalid." in response_text
+
+
+def test_10_v2_get_row_count_by_year_invalid_year(
+    client, api_key, year_to_test=1980
+):
+    """Test the /api/v2/<year> endpoint with an invalid year."""
+    HTTP_NOT_FOUND = 404
+    schema = {
+        "type": "object",
+        "properties": {
+            "Error": {"type": "string"},
+        },
+        "required": ["Error"],
+    }
+    headers = {"DATA_241_API_KEY": api_key}
+    response = client.get(f"/api/v2/{year_to_test}", headers=headers)
+    assert response.status_code == HTTP_NOT_FOUND
+    assert response.content_type == "application/json"
+    json_data = response.get_json()
+    validate(instance=json_data, schema=schema)
+
+
+def test_11_v1_v2_invalid_api_key(client):
+    """Test requests with an invalid API key to v1 and v2 endpoints."""
+    HTTP_UNAUTHORIZED = 401
+    headers = {"DATA_241_API_KEY": "wrong_key"}
+    response_v1 = client.get("/api/v1/row_count", headers=headers)
+    response_v2 = client.get("/api/v2/2018", headers=headers)
+    for response in (response_v1, response_v2):
+        assert response.status_code == HTTP_UNAUTHORIZED
+        assert response.content_type == "text/html"
+        response_text = response.get_data(as_text=True)
+        assert "API Key is missing or invalid." in response_text
