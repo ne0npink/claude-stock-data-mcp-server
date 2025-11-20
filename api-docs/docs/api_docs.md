@@ -43,3 +43,11 @@
       show_submodules: true
       show_source: true 
       recursive: true
+
+::: test.test
+    options:
+      members: true
+      show_root_heading: true
+      show_submodules: true
+      show_source: true 
+      recursive: true

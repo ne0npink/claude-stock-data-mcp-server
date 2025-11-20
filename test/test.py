@@ -317,7 +317,7 @@ def test_11_v1_v2_invalid_api_key(client):
 
 @pytest.mark.order(1)
 def test_12_v3_accounts_post(client, api_key, name_to_test="Mr. Kitty"):
-    """Test the /api/v3/accounts POST endpoint to create a new account."""
+    """Test the /api/v3/accounts POST endpoint."""
     HTTP_CREATED = 201
     schema = {
         "type": "object",
@@ -364,7 +364,7 @@ def test_13_v3_stocks_post_first(client, api_key):
     validate(instance=json_data, schema=schema)
 
 
-@pytest.mark.order(2)
+@pytest.mark.order(3)
 def test_14_v3_stocks_post_second(client, api_key):
     """Test the /api/v3/stocks POST endpoint to add another stock holding."""
     HTTP_CREATED = 201
@@ -386,3 +386,187 @@ def test_14_v3_stocks_post_second(client, api_key):
     assert response.content_type == "application/json"
     json_data = response.get_json()
     validate(instance=json_data, schema=schema)
+
+
+@pytest.mark.order(4)
+def test_15_v3_accounts_id_get(client, api_key):
+    """Test the /api/v3/accounts/<account_id> GET endpoint."""
+    HTTP_OK = 200
+    schema = {
+        "type": "object",
+        "properties": {
+            "account_id": {"type": "integer"},
+            "name": {"type": "string"},
+            "stock_holdings": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "symbol": {"type": "string"},
+                        "purchase_date": {"type": "string", "format": "date"},
+                        "sale_date": {"type": "string", "format": "date"},
+                        "number_of_shares": {"type": "integer"},
+                    },
+                    "required": [
+                        "symbol",
+                        "purchase_date",
+                        "sale_date",
+                        "number_of_shares",
+                    ],
+                },
+            },
+        },
+        "required": ["account_id", "name", "stock_holdings"],
+    }
+    headers = {"DATA_241_API_KEY": api_key}
+    response = client.get(f"/api/v3/accounts/{ACCOUNT_ID}", headers=headers)
+    assert response.status_code == HTTP_OK
+    assert response.content_type == "application/json"
+    json_data = response.get_json()
+    validate(instance=json_data, schema=schema)
+
+
+@pytest.mark.order(5)
+def test_16_v3_stocks_symbol_get_first(client, api_key):
+    """Test the /api/v3/stocks/<symbol> GET endpoint for a symbol."""
+    HTTP_OK = 200
+    schema = {
+        "type": "object",
+        "properties": {
+            "symbol": {"type": "string"},
+            "holdings": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "account_id": {"type": "integer"},
+                        "purchase_date": {"type": "string", "format": "date"},
+                        "sale_date": {"type": "string", "format": "date"},
+                        "number_of_shares": {"type": "integer"},
+                    },
+                    "required": [
+                        "account_id",
+                        "purchase_date",
+                        "sale_date",
+                        "number_of_shares",
+                    ],
+                },
+            },
+        },
+        "required": ["symbol", "holdings"],
+    }
+    headers = {"DATA_241_API_KEY": api_key}
+    response = client.get("/api/v3/stocks/IBM", headers=headers)
+    assert response.status_code == HTTP_OK
+    assert response.content_type == "application/json"
+    json_data = response.get_json()
+    validate(instance=json_data, schema=schema)
+
+
+@pytest.mark.order(6)
+def test_17_v3_stocks_symbol_get_second(client, api_key):
+    """Test the /api/v3/stocks/<symbol> GET endpoint for another symbol."""
+    HTTP_OK = 200
+    schema = {
+        "type": "object",
+        "properties": {
+            "symbol": {"type": "string"},
+            "holdings": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "account_id": {"type": "integer"},
+                        "purchase_date": {"type": "string", "format": "date"},
+                        "sale_date": {"type": "string", "format": "date"},
+                        "number_of_shares": {"type": "integer"},
+                    },
+                    "required": [
+                        "account_id",
+                        "purchase_date",
+                        "sale_date",
+                        "number_of_shares",
+                    ],
+                },
+            },
+        },
+        "required": ["symbol", "holdings"],
+    }
+    headers = {"DATA_241_API_KEY": api_key}
+    response = client.get("/api/v3/stocks/AAPL", headers=headers)
+    assert response.status_code == HTTP_OK
+    assert response.content_type == "application/json"
+    json_data = response.get_json()
+    validate(instance=json_data, schema=schema)
+
+
+@pytest.mark.order(7)
+def test_18_v3_accounts_return_account_id(client, api_key):
+    """Test the /api/v3/accounts/return/<account_id> GET endpoint."""
+    HTTP_OK = 200
+    schema = {
+        "type": "object",
+        "properties": {
+            "account_id": {"type": "integer"},
+            "return": {"type": "number"},
+        },
+        "required": ["account_id", "return"],
+    }
+    headers = {"DATA_241_API_KEY": api_key}
+    response = client.get(
+        f"/api/v3/accounts/return/{ACCOUNT_ID}", headers=headers
+    )
+    assert response.status_code == HTTP_OK
+    assert response.content_type == "application/json"
+    json_data = response.get_json()
+    validate(instance=json_data, schema=schema)
+
+
+@pytest.mark.order(8)
+def test_19_v3_stocks_delete(client, api_key):
+    """Test the /api/v3/stocks DELETE endpoint for a symbol."""
+    HTTP_NOCONTENT = 204
+    headers = {"DATA_241_API_KEY": api_key}
+    delete_stock_data = {
+        "account_id": ACCOUNT_ID,
+        "symbol": "IBM",
+        "purchase_date": "2017-03-15",
+        "sale_date": "2017-09-29",
+        "number_of_shares": 75,
+    }
+    response = client.delete(
+        "/api/v3/stocks", json=delete_stock_data, headers=headers
+    )
+    # no JSON content to validate for 204 response
+    assert response.status_code == HTTP_NOCONTENT
+
+
+@pytest.mark.order(9)
+def test_20_v3_stocks_delete(client, api_key):
+    """Test the /api/v3/stocks DELETE endpoint for another symbol."""
+    HTTP_NOCONTENT = 204
+    headers = {"DATA_241_API_KEY": api_key}
+    delete_stock_data = {
+        "account_id": ACCOUNT_ID,
+        "symbol": "AAPL",
+        "purchase_date": "2015-01-05",
+        "sale_date": "2015-12-31",
+        "number_of_shares": 100,
+    }
+    response = client.delete(
+        "/api/v3/stocks", json=delete_stock_data, headers=headers
+    )
+    # no JSON content to validate for 204 response
+    assert response.status_code == HTTP_NOCONTENT
+
+
+@pytest.mark.order(10)
+def test_21_v3_accounts_delete(client, api_key):
+    """Test the /api/v3/accounts DELETE endpoint."""
+    HTTP_NOCONTENT = 204
+    headers = {"DATA_241_API_KEY": api_key}
+    delete_account_data = {"account_id": ACCOUNT_ID}
+    response = client.delete(
+        "/api/v3/accounts", json=delete_account_data, headers=headers
+    )
+    assert response.status_code == HTTP_NOCONTENT
