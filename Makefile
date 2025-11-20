@@ -65,6 +65,6 @@ autodocs: build
 	$(IMAGE_NAME) \
 	uv run mkdocs serve --dev-addr 0.0.0.0:4040 -f /app/src/api-docs/mkdocs.yml
 
-tests:
+tests: build
 	docker run $(COMMON_DOCKER_FLAGS) $(IMAGE_NAME) \
 		uv run pytest --cov=stock_app /app/src/test/test.py --cov-report=term-missing -v
