@@ -23,7 +23,7 @@ logging.basicConfig(
     format="%(asctime)s | %(levelname)s | %(message)s",
     datefmt="%Y-%m-%d %H:%M:%S",
 )
-custom_logger = logging.getLogger("db_manage")
+logger = logging.getLogger(__name__)
 
 
 if __name__ == "__main__":
@@ -44,24 +44,16 @@ if __name__ == "__main__":
 
     # Log command start and measure execution time
     start_time = time.time()
-    custom_logger.info("Command started: %s", args.command)
+    logger.info("Command started: %s", args.command)
 
     if args.command == "db_create":
         create_empty_sqlite_db()
         create_stock_table(TABLE_NAME)
-        custom_logger.debug("Table created: %s", TABLE_NAME)
         create_accounts_table()
-        custom_logger.debug("Table created: accounts")
         create_stocks_owned_table()
-        custom_logger.debug("Table created: stocks_owned")
 
     if args.command == "db_load":
-        func_start = time.time()
         load_stock_data(TABLE_NAME)
-        custom_logger.debug(
-            "Load stock data completed - Execution time: %.2fms",
-            (time.time() - func_start) * 1000,
-        )
 
     if args.command == "db_rm":
         rm_db()
@@ -70,17 +62,10 @@ if __name__ == "__main__":
         rm_db()
         create_empty_sqlite_db()
         create_stock_table(TABLE_NAME)
-        custom_logger.debug("Table created: %s", TABLE_NAME)
         create_accounts_table()
-        custom_logger.debug("Table created: accounts")
         create_stocks_owned_table()
-        custom_logger.debug("Table created: stocks_owned")
         func_start = time.time()
         load_stock_data(TABLE_NAME)
-        custom_logger.debug(
-            "Load stock data completed - Execution time: %.2fms",
-            (time.time() - func_start) * 1000,
-        )
 
     if args.command == "db_clean_account":
         clean_account_tables()
@@ -89,7 +74,7 @@ if __name__ == "__main__":
     execution_time = (
         time.time() - start_time
     ) * 1000  # Convert to milliseconds
-    custom_logger.info(
+    logger.info(
         "Command ended: %s - Execution time: %.2fms",
         args.command,
         execution_time,

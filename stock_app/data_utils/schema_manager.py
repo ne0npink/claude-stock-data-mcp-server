@@ -32,6 +32,7 @@ def create_stock_table(table_name: str) -> None:
     execute_sql_command(conn, create_table_sql)
     conn.commit()
     conn.close()
+    logger.debug("Table created: %s", table_name)
 
 
 def create_stock_table_indexes(table_name: str) -> None:
@@ -81,6 +82,7 @@ def create_accounts_table() -> None:
     execute_sql_command(conn, create_table_sql)
     conn.commit()
     conn.close()
+    logger.debug("Table created: accounts")
 
 
 def create_stocks_owned_table() -> None:
@@ -104,6 +106,7 @@ def create_stocks_owned_table() -> None:
     execute_sql_command(conn, create_table_sql)
     conn.commit()
     conn.close()
+    logger.debug("Table created: stocks_owned")
 
 
 def clean_account_tables() -> None:
