@@ -12,6 +12,8 @@ sys.path.append(str(Path(__file__).parent.parent.resolve()))
 
 from flask_app import create_app  # noqa E402
 
+ACCOUNT_ID = None
+
 
 @pytest.fixture
 def app():
@@ -311,3 +313,76 @@ def test_11_v1_v2_invalid_api_key(client):
         assert response.content_type == "text/html"
         response_text = response.get_data(as_text=True)
         assert "API Key is missing or invalid." in response_text
+
+
+@pytest.mark.order(1)
+def test_12_v3_accounts_post(client, api_key, name_to_test="Mr. Kitty"):
+    """Test the /api/v3/accounts POST endpoint to create a new account."""
+    HTTP_CREATED = 201
+    schema = {
+        "type": "object",
+        "properties": {
+            "account_id": {"type": "integer"},
+        },
+        "required": ["account_id"],
+    }
+    headers = {"DATA_241_API_KEY": api_key}
+    new_account_data = {"name": name_to_test}
+    response = client.post(
+        "/api/v3/accounts", json=new_account_data, headers=headers
+    )
+    assert response.status_code == HTTP_CREATED
+    assert response.content_type == "application/json"
+    json_data = response.get_json()
+    validate(instance=json_data, schema=schema)
+    account_id = json_data["account_id"]
+    global ACCOUNT_ID
+    ACCOUNT_ID = account_id
+
+
+@pytest.mark.order(2)
+def test_13_v3_stocks_post_first(client, api_key):
+    """Test the /api/v3/stocks POST endpoint to add a stock holding."""
+    HTTP_CREATED = 201
+    schema = {
+        "type": "object",
+    }
+    headers = {"DATA_241_API_KEY": api_key}
+    new_stock_data = {
+        "account_id": ACCOUNT_ID,
+        "symbol": "IBM",
+        "purchase_date": "2017-03-15",
+        "sale_date": "2017-09-29",
+        "number_of_shares": 75,
+    }
+    response = client.post(
+        "/api/v3/stocks", json=new_stock_data, headers=headers
+    )
+    assert response.status_code == HTTP_CREATED
+    assert response.content_type == "application/json"
+    json_data = response.get_json()
+    validate(instance=json_data, schema=schema)
+
+
+@pytest.mark.order(2)
+def test_14_v3_stocks_post_second(client, api_key):
+    """Test the /api/v3/stocks POST endpoint to add another stock holding."""
+    HTTP_CREATED = 201
+    schema = {
+        "type": "object",
+    }
+    headers = {"DATA_241_API_KEY": api_key}
+    new_stock_data = {
+        "account_id": ACCOUNT_ID,
+        "symbol": "AAPL",
+        "purchase_date": "2015-01-05",
+        "sale_date": "2015-12-31",
+        "number_of_shares": 100,
+    }
+    response = client.post(
+        "/api/v3/stocks", json=new_stock_data, headers=headers
+    )
+    assert response.status_code == HTTP_CREATED
+    assert response.content_type == "application/json"
+    json_data = response.get_json()
+    validate(instance=json_data, schema=schema)

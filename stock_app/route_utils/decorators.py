@@ -45,11 +45,15 @@ def log_request_response_time(f):
         )
 
         response = f(*args, **kwargs)
+        try:
+            status_code = response[1]
+        except (TypeError, IndexError):
+            status_code = response.status_code
         # Convert to milliseconds
         execution_time = (time.time() - start_time) * 1000
         custom_logger.info(
             "Response: %s - %s - Execution time: %.2fms",
-            response[1],
+            status_code,
             request.path,
             execution_time,
         )

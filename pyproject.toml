@@ -20,6 +20,7 @@ dependencies = [
   "mkdocstrings-python==1.12.2",
   "pytest==9.0.1",
   "pytest-cov==7.0.0",
+  "pytest-order==1.2.1",
 ] 
 
 [tool.ruff]
