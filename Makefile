@@ -50,7 +50,7 @@ db_interactive:
 	$(DOCKER_RUN) -it sqlite3 -column -header $$(DB_PATH)
 
 autodocs:
-	$(DOCKER_RUN) -p 4040:4040 uv run mkdocs serve --dev-addr 0.0.0.0:4040 -f /app/src/api-docs/mkdocs.yml
+	docker compose run --rm $(COMMON_DOCKER_FLAGS) -p 4040:4040 flask-app uv run mkdocs serve --dev-addr 0.0.0.0:4040 -f /app/src/api-docs/mkdocs.yml
 
 tests:
 	$(DOCKER_RUN) uv run pytest --cov=stock_app /app/src/test/test.py --cov-report=term-missing -v
