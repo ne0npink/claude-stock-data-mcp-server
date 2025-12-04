@@ -1,166 +1,88 @@
-"""v3 APIs for accounts and stock ownership."""
+"""v4 API for backtesting trading strategies."""
 
-from flask import Response, request
+from flask import Flask, Response, jsonify, request
 
 from stock_app.route_utils.decorators import (
     log_request_response_time,
     require_api_key,
 )
-from stock_app.route_utils.query_utils_v3 import (
-    create_account,
-    create_stock_holding,
-    delete_account,
-    delete_stock_holding,
-    get_account_return,
-    get_account_with_holdings,
-    get_all_accounts,
-    get_stock_holdings,
-)
+from stock_app.route_utils.query_utils_v4 import back_test
 
-BASE_URL = "/api/v3"
+BASE_URL = "/api/v4"
 
 
-def validate_stock_holding_fields(data: dict) -> tuple[Response, int] | None:
-    """Validates required fields for stock holding operations.
+def validate_back_test_request(data: dict) -> Response | None:
+    """Validates the request body for the /back_test endpoint.
 
     Args:
-        data: Request data dictionary
+        data: The JSON request body as a dictionary.
 
     Returns:
-        Error response tuple if validation fails, None if all fields valid.
-
+        A Flask Response object with a 400 error if validation fails,
+        otherwise None.
     """
-    if data.get("account_id") is None:
-        return Response("Missing 'account_id' in request body", status=400)
-    if not data.get("symbol"):
-        return Response("Missing 'symbol' in request body", status=400)
-    if not data.get("purchase_date"):
-        return Response("Missing 'purchase_date' in request body", status=400)
-    if not data.get("sale_date"):
-        return Response("Missing 'sale_date' in request body", status=400)
-    if data.get("number_of_shares") is None:
-        return Response(
-            "Missing 'number_of_shares' in request body", status=400
+    required_fields = [
+        "value_1",
+        "value_2",
+        "operator",
+        "purchase_type",
+        "start_date",
+        "end_date",
+    ]
+    missing_fields = [field for field in required_fields if field not in data]
+    if missing_fields:
+        return jsonify(
+            {"error": f"Missing required fields: {', '.join(missing_fields)}"}
         )
+
+    if data.get("operator") not in ["LT", "LTE"]:
+        return jsonify({"error": "Invalid operator. Must be 'LT' or 'LTE'."})
+
+    if data.get("purchase_type") not in ["B", "S"]:
+        return jsonify({"error": "Invalid purchase_type. Must be 'B' or 'S'."})
+
     return None
 
 
-def register_v3_routes(app) -> None:
-    """Registers v3 API routes with the Flask app."""
+def register_v4_routes(app: Flask) -> None:
+    """Registers v4 API routes with the Flask app."""
 
-    @app.route(f"{BASE_URL}/accounts", methods=["GET", "POST", "DELETE"])
+    @app.route(f"{BASE_URL}/back_test", methods=["POST"])
     @require_api_key
     @log_request_response_time
-    def accounts_route() -> tuple[Response, int]:
-        """Handles the /accounts endpoint for GET, POST, and DELETE requests.
+    def back_test_route() -> tuple[Response, int]:
+        """Creates the POST /back_test endpoint.
 
-        GET:
-            - Creates the GET /accounts endpoint.
-            - Returns a JSON list of all accounts.
+        Returns the nominal value of a specific trading strategy based on
+        the provided parameters in the request body.
 
-        POST:
-            - Creates the POST /accounts endpoint.
-            - Creates a new account with the name provided in request body.
-            - Request body should have JSON: {'name': str}
+        Request body schema:
+        {
+            "value_1" : "O1",
+            "value_2" : "C1",
+            "operator" : "LT" or "LTE",
+            "purchase_type": "B" or "S",
+            "start_date": "YYYY-MM-DD",
+            "end_date": "YYYY-MM-DD"
+        }
 
-        DELETE:
-            - Creates the DELETE /accounts endpoint.
-            - Deletes an account and all associated stocks.
-            - Request body should have JSON: {'account_id': int}
-        """
-        if request.method == "GET":
-            return get_all_accounts()
-
-        data = request.get_json()
-
-        if request.method == "POST":
-            name = data.get("name")
-            if not name:
-                return Response("Missing 'name' in request body", status=400)
-            return create_account(name)
-
-        if request.method == "DELETE":
-            account_id = data.get("account_id")
-            if account_id is None:
-                return Response(
-                    "Missing 'account_id' in request body",
-                    status=400,
-                )
-            return delete_account(int(account_id))
-
-        return Response("Method not allowed", status=405)
-
-    @app.route(f"{BASE_URL}/accounts/<int:account_id>", methods=["GET"])
-    @require_api_key
-    @log_request_response_time
-    def get_account_details_route(account_id: int) -> tuple[Response, int]:
-        """Creates the GET /accounts/<int> endpoint.
-
-        Returns account details with all stock holdings.
-        """
-        return get_account_with_holdings(account_id)
-
-    @app.route(f"{BASE_URL}/stocks/<string:symbol>", methods=["GET"])
-    @require_api_key
-    @log_request_response_time
-    def get_stock_holdings_route(symbol: str) -> tuple[Response, int]:
-        """Creates the GET /stocks/<symbol> endpoint.
-
-        Returns all holdings for a specific stock across all accounts.
-        """
-        return get_stock_holdings(symbol)
-
-    @app.route(f"{BASE_URL}/stocks", methods=["POST", "DELETE"])
-    @require_api_key
-    @log_request_response_time
-    def stocks_route() -> tuple[Response, int]:
-        """Handles the /stocks endpoint for creating or deleting holdings.
-
-        POST:
-            - Creates the POST /stocks endpoint.
-            - Creates a new stock holding for an account.
-            - Request body: {'account_id': int, 'symbol': str,
-                            'purchase_date': str, 'sale_date': str,
-                            'number_of_shares': int}
-
-        DELETE:
-            - Creates the DELETE /stocks endpoint.
-            - Deletes a specific stock holding from an account.
-            - Request body: {'account_id': int, 'symbol': str,
-                            'purchase_date': str, 'sale_date': str,
-                            'number_of_shares': int}
+        Returns:
+            A JSON response with the calculated return and number of
+            observations, or an error message.
         """
         data = request.get_json()
+        if not data:
+            return jsonify({"error": "Missing JSON request body"}), 400
 
-        # Validate all required fields
-        validation_error = validate_stock_holding_fields(data)
-        if validation_error:
-            return validation_error
+        error_response = validate_back_test_request(data)
+        if error_response:
+            return error_response, 400
 
-        if request.method == "POST":
-            return create_stock_holding(
-                data["account_id"],
-                data["symbol"],
-                data["purchase_date"],
-                data["sale_date"],
-                data["number_of_shares"],
-            )
-
-        if request.method == "DELETE":
-            return delete_stock_holding(
-                data["account_id"],
-                data["symbol"],
-                data["purchase_date"],
-                data["sale_date"],
-                data["number_of_shares"],
-            )
-
-    @app.route(f"{BASE_URL}/accounts/return/<int:account_id>", methods=["GET"])
-    @require_api_key
-    @log_request_response_time
-    def get_account_return_route(account_id: int) -> tuple[Response, int]:
-        """Creates the GET /accounts/return/<int> endpoint.
-
-        Returns the nominal return for an account across all holdings.
-        """
-        return get_account_return(account_id)
+        return back_test(
+            value_1=data["value_1"],
+            value_2=data["value_2"],
+            operator=data["operator"],
+            purchase_type=data["purchase_type"],
+            start_date=data["start_date"],
+            end_date=data["end_date"],
+        )

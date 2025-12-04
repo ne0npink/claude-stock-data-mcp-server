@@ -570,3 +570,35 @@ def test_21_v3_accounts_delete(client, api_key):
         "/api/v3/accounts", json=delete_account_data, headers=headers
     )
     assert response.status_code == HTTP_NOCONTENT
+
+
+@pytest.mark.order(11)
+def test_22_v4_back_test(client, api_key):
+    """Test the /api/v4/back_test POST endpoint."""
+    HTTP_OK = 200
+    schema = {
+        "type": "object",
+        "properties": {
+            "return": {"type": "number"},
+            "num_observations": {"type": "integer"},
+        },
+        "required": ["return", "num_observations"],
+    }
+    headers = {"DATA_241_API_KEY": api_key}
+    back_test_data = {
+        "value_1": "O1",
+        "value_2": "C1",
+        "operator": "LT",
+        "purchase_type": "B",
+        "start_date": "2020-01-03",
+        "end_date": "2020-01-06",
+    }
+    response = client.post(
+        "/api/v4/back_test", json=back_test_data, headers=headers
+    )
+
+    assert response.status_code == HTTP_OK
+    assert response.content_type == "application/json"
+
+    json_data = response.get_json()
+    validate(instance=json_data, schema=schema)
