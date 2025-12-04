@@ -27,6 +27,15 @@
       recursive: true
       show_docs_block: true
 
+::: stock_app.api.v4
+    options:
+      members: true
+      show_root_heading: true
+      show_submodules: true
+      show_source: true 
+      recursive: true
+      show_docs_block: true
+
 ::: stock_app.data_utils
     options:
       members: true

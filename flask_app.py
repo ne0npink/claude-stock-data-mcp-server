@@ -7,6 +7,7 @@ from flask import Flask
 from stock_app.api.v1.routes import register_v1_routes
 from stock_app.api.v2.routes import register_v2_routes
 from stock_app.api.v3.routes import register_v3_routes
+from stock_app.api.v4.routes import register_v4_routes
 
 
 def setup_logging():
@@ -48,6 +49,7 @@ def create_app() -> Flask:
     register_v1_routes(app)
     register_v2_routes(app)
     register_v3_routes(app)
+    register_v4_routes(app)
 
     return app
 

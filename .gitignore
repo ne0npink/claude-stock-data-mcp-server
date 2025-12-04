@@ -7,3 +7,5 @@ uv.lock
 .DS_Store
 /api-docs/site
 .coverage
+.pytest_cache/
+autodocs_output.log

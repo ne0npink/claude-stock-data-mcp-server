@@ -7,7 +7,7 @@ Welcome to the <strong>Stock API</strong> — a Flask-based REST API for queryin
 </p>
 
 <p style="line-height: 1.6;">
-The API offers three versions with progressively advanced functionality: basic stock queries (v1), date-filtered price data (v2), and full portfolio management with return calculations (v3). All endpoints require API key authentication for secure access.
+The API offers three versions with progressively advanced functionality: basic stock queries (v1), date-filtered price data (v2), full portfolio management with return calculations (v3), and a back-testing (v4). All endpoints require API key authentication for secure access.
 </p>
 
 <p style="line-height: 1.6;">

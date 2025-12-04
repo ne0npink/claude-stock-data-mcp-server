@@ -1,6 +1,6 @@
 """v3 APIs for accounts and stock ownership."""
 
-from flask import Response, request
+from flask import Flask, Response, request
 
 from stock_app.route_utils.decorators import (
     log_request_response_time,
@@ -45,7 +45,7 @@ def validate_stock_holding_fields(data: dict) -> tuple[Response, int] | None:
     return None
 
 
-def register_v3_routes(app) -> None:
+def register_v3_routes(app: Flask) -> None:
     """Registers v3 API routes with the Flask app."""
 
     @app.route(f"{BASE_URL}/accounts", methods=["GET", "POST", "DELETE"])
