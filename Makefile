@@ -3,68 +3,54 @@ BASE_DIR=/app/src
 DB_PATH=/app/src/data/stock.db
 RAW_DATA_DIR?=$(shell pwd)/data/raw_data
 
-
 .PHONY: build notebook interactive flask \
 	db_create db_load db_rm db_clean db_clean_account db_interactive \
 	autodoc tests
 
+# Common docker flags for reusability
 COMMON_DOCKER_FLAGS= \
 	-v "$(shell pwd):$(BASE_DIR)" \
 	-v "$(RAW_DATA_DIR):$(BASE_DIR)/data/raw_data" \
 	-e DB_PATH=$(DB_PATH) \
 	-e DATA_241_API_KEY
 
+# Base docker run command
+DOCKER_RUN=docker compose run --rm $(COMMON_DOCKER_FLAGS) flask-app
+
 build:
-	docker build . -t $(IMAGE_NAME)
+	docker compose build
 
-interactive: build
-	docker run -it \
-	$(COMMON_DOCKER_FLAGS) \
-	$(IMAGE_NAME) /bin/bash
+interactive:
+	docker compose run --rm flask-app /bin/bash
 
-notebook: build
-	docker run -it -p 8888:8888 \
-	$(COMMON_DOCKER_FLAGS) \
-	$(IMAGE_NAME) \
-	uv run jupyter notebook --allow-root --no-browser \
-	--port 8888 --ip=0.0.0.0
+notebook:
+	docker compose run --rm -p 8888:8888 flask-app \
+		uv run jupyter notebook --allow-root --no-browser --port=8888 --ip=0.0.0.0
 
-flask: build
-	docker run -p 4000:5000 \
-	$(COMMON_DOCKER_FLAGS) \
-	$(IMAGE_NAME) \
-	uv run python flask_app.py
+flask:
+	docker compose up flask-app
 
-db_create: build
-	docker run $(COMMON_DOCKER_FLAGS) $(IMAGE_NAME) \
-		uv run python -m stock_app.data_utils.db_manage db_create
+# Database commands
+db_create:
+	$(DOCKER_RUN) uv run python -m stock_app.data_utils.db_manage db_create
 
-db_load: build
-	docker run $(COMMON_DOCKER_FLAGS) $(IMAGE_NAME) \
-		uv run python -m stock_app.data_utils.db_manage db_load
+db_load:
+	$(DOCKER_RUN) uv run python -m stock_app.data_utils.db_manage db_load
 
-db_rm: build
-	docker run $(COMMON_DOCKER_FLAGS) $(IMAGE_NAME) \
-		uv run python -m stock_app.data_utils.db_manage db_rm
+db_rm:
+	$(DOCKER_RUN) uv run python -m stock_app.data_utils.db_manage db_rm
 
-db_clean: build
-	docker run $(COMMON_DOCKER_FLAGS) $(IMAGE_NAME) \
-		uv run python -m stock_app.data_utils.db_manage db_clean
+db_clean:
+	$(DOCKER_RUN) uv run python -m stock_app.data_utils.db_manage db_clean
 
-db_clean_account: build
-	docker run $(COMMON_DOCKER_FLAGS) $(IMAGE_NAME) \
-		uv run python -m stock_app.data_utils.db_manage db_clean_account
+db_clean_account:
+	$(DOCKER_RUN) uv run python -m stock_app.data_utils.db_manage db_clean_account
 
-db_interactive: build
-	docker run -it $(COMMON_DOCKER_FLAGS) $(IMAGE_NAME) \
-	sqlite3 -column -header $(DB_PATH)
+db_interactive:
+	$(DOCKER_RUN) -it sqlite3 -column -header $$(DB_PATH)
 
-autodocs: build
-	docker run -it -p 4040:4040 \
-	$(COMMON_DOCKER_FLAGS) \
-	$(IMAGE_NAME) \
-	uv run mkdocs serve --dev-addr 0.0.0.0:4040 -f /app/src/api-docs/mkdocs.yml
+autodocs:
+	docker compose run --rm $(COMMON_DOCKER_FLAGS) -p 4040:4040 flask-app uv run mkdocs serve --dev-addr 0.0.0.0:4040 -f /app/src/api-docs/mkdocs.yml
 
-tests: build
-	docker run $(COMMON_DOCKER_FLAGS) $(IMAGE_NAME) \
-		uv run pytest --cov=stock_app /app/src/test/test.py --cov-report=term-missing -v
+tests:
+	$(DOCKER_RUN) uv run pytest --cov=stock_app /app/src/test/test.py --cov-report=term-missing -v
