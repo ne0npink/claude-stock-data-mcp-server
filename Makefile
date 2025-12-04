@@ -60,7 +60,7 @@ db_interactive: build
 	sqlite3 -column -header $(DB_PATH)
 
 autodocs: build
-	docker run -it -p 4040:4040 \
+	docker run -p 4040:4040 \
 	$(COMMON_DOCKER_FLAGS) \
 	$(IMAGE_NAME) \
 	uv run mkdocs serve --dev-addr 0.0.0.0:4040 -f /app/src/api-docs/mkdocs.yml
