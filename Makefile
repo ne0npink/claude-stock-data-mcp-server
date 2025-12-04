@@ -47,7 +47,7 @@ db_clean_account:
 	$(DOCKER_RUN) uv run python -m stock_app.data_utils.db_manage db_clean_account
 
 db_interactive:
-	$(DOCKER_RUN) -it sqlite3 -column -header $$(DB_PATH)
+	docker compose run --rm -it $(COMMON_DOCKER_FLAGS) flask-app sqlite3 -column -header $$DB_PATH
 
 autodocs:
 	docker compose run --rm $(COMMON_DOCKER_FLAGS) -p 4040:4040 flask-app uv run mkdocs serve --dev-addr 0.0.0.0:4040 -f /app/src/api-docs/mkdocs.yml
