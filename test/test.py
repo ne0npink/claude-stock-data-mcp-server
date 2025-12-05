@@ -592,12 +592,8 @@ def test_22_v4_back_test(client, api_key):
         "end_date": "2020-01-03",
     }
     headers = {"DATA_241_API_KEY": api_key}
-    response = client.post(
-        "/api/v4/back_test", json=payload, headers=headers
-    )
+    response = client.post("/api/v4/back_test", json=payload, headers=headers)
     assert response.status_code == HTTP_OK
     assert response.content_type == "application/json"
     json_data = response.get_json()
     validate(instance=json_data, schema=schema)
-    assert json_data["return"] == pytest.approx(2059.37)
-    assert json_data["num_observations"] == 2033

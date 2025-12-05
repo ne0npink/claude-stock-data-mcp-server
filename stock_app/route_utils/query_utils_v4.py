@@ -25,6 +25,7 @@ PRICE_PREFIX_TO_COLUMN = {
 VALID_OPERATORS = {"LT": "<", "LTE": "<="}
 VALID_PURCHASE_TYPES = {"B", "S"}
 MAX_LOOKBACK_DAYS = 10
+MIN_PRICE_TARGET_LENGTH = 2
 
 
 @dataclass(frozen=True)
@@ -37,7 +38,6 @@ class PriceTarget:
 
 def ensure_backtest_indexes() -> None:
     """Create indexes needed for performant backtesting queries."""
-
     conn = create_db_connection()
     try:
         # Index on Date for fast range filters
@@ -48,7 +48,8 @@ def ensure_backtest_indexes() -> None:
         # Index on Symbol, Date for efficient lookbacks by symbol
         execute_sql_command(
             conn,
-            f"CREATE INDEX IF NOT EXISTS idx_symbol_date ON {TABLE_NAME} (Symbol, Date);",
+            f"CREATE INDEX IF NOT EXISTS idx_symbol_date ON {TABLE_NAME} "
+            f"(Symbol, Date);",
         )
         conn.commit()
     finally:
@@ -57,8 +58,7 @@ def ensure_backtest_indexes() -> None:
 
 def parse_price_target(value: str) -> PriceTarget | None:
     """Parse a price target string into its column and lookback."""
-
-    if not value or len(value) < 2:
+    if not value or len(value) < MIN_PRICE_TARGET_LENGTH:
         return None
 
     prefix = value[0].upper()
@@ -79,7 +79,6 @@ def parse_price_target(value: str) -> PriceTarget | None:
 
 def validate_date_str(date_str: str) -> datetime.date | None:
     """Validate and parse a date string in Y-m-d format."""
-
     try:
         return datetime.strptime(date_str, "%Y-%m-%d").date()
     except (TypeError, ValueError):
@@ -88,7 +87,6 @@ def validate_date_str(date_str: str) -> datetime.date | None:
 
 def is_trading_day(date_str: str) -> bool:
     """Return True if the date exists in the stocks table."""
-
     query = f"SELECT 1 FROM {TABLE_NAME} WHERE Date = ? LIMIT 1"
     result = execute_query(query, (date_str,))
     return bool(result)
@@ -96,7 +94,6 @@ def is_trading_day(date_str: str) -> bool:
 
 def get_trading_dates_in_range(start_date: str, end_date: str) -> list[str]:
     """Return all trading dates between start_date and end_date inclusive."""
-
     query = f"""
         SELECT DISTINCT Date
         FROM {TABLE_NAME}
@@ -115,7 +112,6 @@ def _calculate_returns_for_date(
     purchase_type: str,
 ) -> tuple[float, int]:
     """Calculate return and observation count for a single trading date."""
-
     offset_1 = price_1.offset_days - 1
     offset_2 = price_2.offset_days - 1
 
@@ -154,7 +150,10 @@ def _calculate_returns_for_date(
                          AND value_2 IS NOT NULL
                          AND value_1 {operator_symbol} value_2
                     THEN
-                        CASE WHEN ? = 'B' THEN (Close - Open) ELSE (Open - Close) END
+                        CASE
+                            WHEN ? = 'B' THEN (Close - Open)
+                            ELSE (Open - Close)
+                        END
                     ELSE 0
                 END
             ) AS total_return,
@@ -191,17 +190,16 @@ def _calculate_returns_for_date(
 
 def _build_error(message: str, status_code: int = 400) -> tuple[Response, int]:
     """Helper to build error responses."""
-
     return jsonify({"error": message}), status_code
 
 
 def validate_back_test_payload(
     data: dict | None,
 ) -> tuple[
-    tuple[PriceTarget, PriceTarget, str, str, str, str], tuple[Response, int] | None
+    tuple[PriceTarget, PriceTarget, str, str, str, str],
+    tuple[Response, int] | None,
 ]:
     """Validate and parse the back_test request payload."""
-
     if data is None:
         return (), _build_error("Request body must be JSON.", 400)
 
@@ -224,11 +222,15 @@ def validate_back_test_payload(
 
     operator = str(data["operator"]).upper()
     if operator not in VALID_OPERATORS:
-        return (), _build_error("Invalid operator. Must be 'LT' or 'LTE'.", 400)
+        return (), _build_error(
+            "Invalid operator. Must be 'LT' or 'LTE'.", 400
+        )
 
     purchase_type = str(data["purchase_type"]).upper()
     if purchase_type not in VALID_PURCHASE_TYPES:
-        return (), _build_error("Invalid purchase_type. Must be 'B' or 'S'.", 400)
+        return (), _build_error(
+            "Invalid purchase_type. Must be 'B' or 'S'.", 400
+        )
 
     start_date_obj = validate_date_str(str(data["start_date"]))
     end_date_obj = validate_date_str(str(data["end_date"]))
@@ -236,7 +238,9 @@ def validate_back_test_payload(
         return (), _build_error("Dates must be in 'Y-m-d' format.", 400)
 
     if start_date_obj > end_date_obj:
-        return (), _build_error("start_date must be on or before end_date.", 400)
+        return (), _build_error(
+            "start_date must be on or before end_date.", 400
+        )
 
     return (
         price_1,
@@ -248,9 +252,8 @@ def validate_back_test_payload(
     ), None
 
 
-def run_back_test(data: dict) -> tuple[Response, int]:
+def back_test(data: dict) -> tuple[Response, int]:
     """Run the back_test computation and build the API response."""
-
     (
         parsed_payload,
         error_response,
@@ -273,7 +276,9 @@ def run_back_test(data: dict) -> tuple[Response, int]:
 
     trading_dates = get_trading_dates_in_range(start_date, end_date)
     if not trading_dates:
-        return _build_error("No trading days found in the provided range.", 400)
+        return _build_error(
+            "No trading days found in the provided range.", 400
+        )
 
     operator_symbol = VALID_OPERATORS[operator]
     total_return = 0.0
