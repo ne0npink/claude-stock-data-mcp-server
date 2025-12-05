@@ -1,3 +1,5 @@
+""" v4 API for trading strategies."""
+
 from flask import Response, request
 
 from stock_app.route_utils.decorators import (
