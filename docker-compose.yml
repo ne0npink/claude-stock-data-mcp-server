@@ -1,13 +1,13 @@
 services:
   flask-app:
     build:
-      context: .
+      context: ./flask-app
       dockerfile: Dockerfile
     container_name: flask_app_container
     ports:
-      - "5001:5000"  # Only needed if you want to access Flask persistently
+      - "5001:5000"
     volumes:
-      - .:/app/src
+      - ./flask-app:/app/src
     environment:
       - PYTHONUNBUFFERED=1
       - DB_PATH=/app/src/data/stock.db
@@ -17,6 +17,28 @@ services:
     command: uv run python flask_app.py
     networks:
       - stock-network
+
+  mcp_server:
+    build: 
+      context: ./mcp_server
+      dockerfile: Dockerfile
+    container_name: stocks_mcp_server
+    ports: 
+      - "5050:5050"
+    volumes: 
+      - ./mcp_server:/app/src
+      - ./flask-app/stock_app:/app/src/stock_app
+    environment: 
+      - PYTHONUNBUFFERED=1
+      - DB_PATH=/app/src/data/stock.db
+      - DATA_241_API_KEY=${DATA_241_API_KEY}
+      - FLASK_API_URL=http://flask-app:5000
+      - PYTHONPATH=/app/src:/app/src/stock_app
+    command: python server.py
+    networks: 
+      - stock-network
+    depends_on:
+      - flask-app
 
   docs:
     image: squidfunk/mkdocs-material

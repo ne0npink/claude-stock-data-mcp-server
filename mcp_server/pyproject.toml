@@ -1,0 +1,47 @@
+[project]
+name = "stocks_mcp_server"
+version = "0.1.0"
+description = "MCP server for Stock App API"
+readme = "README.md"
+requires-python = "==3.12.*"
+
+dependencies = [
+  "httpx>=0.27",       # required by mcp >=1.13.0
+  "pydantic>=2.11",    # required by mcp >=1.13.0
+  "anyio>=4.5",        # required by mcp >=1.13.0
+  "fastapi==0.109.2",
+  "fastmcp==0.2.0",
+  "uvicorn==0.24.0"
+]
+
+[tool.ruff]
+line-length = 79
+
+[tool.ruff.lint]
+extend-select = [
+  "B",      # bugbear - identifies likely bugs
+  "C4",     # flake8-comprehensions
+  "D",      # pydocstyle
+  "F",      # flake8
+  "I",      # isort
+  "E501",   # line length
+  "N801",   # pep8-naming ClassNames
+  "N804",   # pep8-naming classmethod first arg
+  "N805",   # pep8-naming method first arg
+  "PD",     # pandas-vet (can remove if not using pandas)
+  "PLR2004",# Pylint magic values
+  "PTH",    # prefer pathlib
+  "Q",      # flake8-quotes
+  "UP",     # pyupgrade
+  "YTT",    # flake8-2020
+]
+
+ignore = [
+  "D415",   # allow first line of docstrings to not end with punctuation
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["D104"]
